@@ -24,10 +24,10 @@ export const DEFAULT_PROFILE: UserProfile = {
   fullName: 'Nguyen Hong Hieu',
   city: 'Ho Chi Minh City',
   job: 'an office worker',
-  family: 'my wife and my young son',
+  family: 'my parents, my wife, and my six-year-old son',
   friendName: 'Phong',
   favoritePlace: 'Vung Tau beach',
-  hobby: 'jogging in the local park and reading books',
+  hobby: 'walking in the local park and reading books',
   targetBand: 'B2',
 }
 
