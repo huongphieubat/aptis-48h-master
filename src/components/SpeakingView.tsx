@@ -22,13 +22,22 @@ import {
   SPEAKING_RESCUE_PHRASES,
   P1_SUPER_CLUSTERS,
   SPEAKING_P1_ALL_22,
-  SPEAKING_PICTURE_DRILLS,
   P4_SUPER_PACKS,
   SPEAKING_P4_TOPICS,
   buildP1Template,
   buildP4Template,
   type P1ClusterId,
 } from '../data/speakingData'
+import {
+  FULL_P2_BANK,
+  FULL_P3_BANK,
+  buildP2Q1,
+  buildP2Q2,
+  buildP2Q3,
+  buildP3Q1,
+  buildP3Q2,
+  buildP3Q3,
+} from '../data/speakingPicturesFull'
 import {
   FormulaRenderer,
   CodebookLegend,
@@ -41,19 +50,25 @@ interface SpeakingViewProps {
 }
 
 export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
-  const [section, setSection] = useState<'rules' | 'p1' | 'pics' | 'p4'>('p1')
+  const [section, setSection] = useState<'rules' | 'p1' | 'pics' | 'p4'>('pics')
   const [p1Mode, setP1Mode] = useState<'cards' | 'matrix'>('cards')
   const [p1Filter, setP1Filter] = useState<'ALL' | 'HOT' | P1ClusterId>('ALL')
   const [p1Opener, setP1Opener] = useState<'When it comes to' | 'Speaking of' | 'Honestly, regarding'>('When it comes to')
   const [showCodeBadges, setShowCodeBadges] = useState(true)
 
-  const [selectedPicId, setSelectedPicId] = useState(SPEAKING_PICTURE_DRILLS[0].id)
+  // Full Part 2 & Part 3 Picture Studio state
+  const [picPartTab, setPicPartTab] = useState<'p2' | 'p3'>('p2')
+  const [picHotOnly, setPicHotOnly] = useState(false)
+  const [picMode, setPicMode] = useState<'detail' | 'matrix'>('detail')
+  const [selectedP2Id, setSelectedP2Id] = useState(FULL_P2_BANK[0].id)
+  const [selectedP3Id, setSelectedP3Id] = useState(FULL_P3_BANK[0].id)
+
   const [selectedP4Id, setSelectedP4Id] = useState(SPEAKING_P4_TOPICS[0].id)
   const [hideSamples, setHideSamples] = useState(false)
 
   // Countdown Exam Timer (30s / 45s / 60s prep / 120s talk)
-  const [timerPreset, setTimerPreset] = useState<30 | 45 | 60 | 120>(30)
-  const [secondsLeft, setSecondsLeft] = useState<number>(30)
+  const [timerPreset, setTimerPreset] = useState<30 | 45 | 60 | 120>(45)
+  const [secondsLeft, setSecondsLeft] = useState<number>(45)
   const [running, setRunning] = useState(false)
   const intervalRef = useRef<number | null>(null)
 
@@ -91,7 +106,11 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
     window.speechSynthesis.speak(utter)
   }
 
-  const activePic = SPEAKING_PICTURE_DRILLS.find((p) => p.id === selectedPicId)!
+  const visibleP2 = picHotOnly ? FULL_P2_BANK.filter((i) => !!i.hotDec2026) : FULL_P2_BANK
+  const visibleP3 = picHotOnly ? FULL_P3_BANK.filter((i) => !!i.hotDec2026) : FULL_P3_BANK
+
+  const activeP2 = visibleP2.find((p) => p.id === selectedP2Id) || visibleP2[0]
+  const activeP3 = visibleP3.find((p) => p.id === selectedP3Id) || visibleP3[0]
   const activeP4 = SPEAKING_P4_TOPICS.find((t) => t.id === selectedP4Id)!
 
   const visibleP1 = SPEAKING_P1_ALL_22.filter((item) => {
@@ -116,10 +135,10 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
               <Award className="w-4 h-4" /> Hệ Mã Hóa Ngôn Ngữ Vạn Năng [T][C][V][B][E][W][D] · Chuẩn B2+
             </div>
             <h1 className="text-2xl font-extrabold">
-              Speaking Part 1–4: Cùng 1 Bộ Ký Hiệu Logic Cho Mọi Đề (Kể Cả Đề Lạ!)
+              Speaking Part 1–4: Trọn Bộ Kho Đề 2026 + Review Mới Nhất Đến 24/12
             </h1>
             <p className="text-sm text-indigo-100/90 leading-relaxed">
-              Mỗi chữ cái là <strong>đúng tên vai trò ngữ pháp</strong>: <code className="text-sky-300">[T]</code> Chủ đề · <code className="text-violet-300">[C]</code> Mệnh đề chốt lõi (<em>Adj B2 + T + is/was + Bổ ngữ</em>) · <code className="text-emerald-300">[V]</code> Hành động · <code className="text-amber-300">[B]</code> Lợi ích B2 · <code className="text-rose-300">[E]</code> Cảm xúc · <code className="text-teal-300">[W]</code> Bối cảnh · <code className="text-orange-300">[D]</code> Đối lập.
+              Bao phủ <strong>22 đề Part 1</strong> · <strong>30 đề tranh Part 2</strong> · <strong>32 cặp tranh Part 3</strong> · <strong>29 biến thể Part 4</strong> trên cùng 1 hệ mã hóa <code className="text-sky-300">[T]</code> <code className="text-violet-300">[C]</code> <code className="text-emerald-300">[V]</code> <code className="text-amber-300">[B]</code> <code className="text-rose-300">[E]</code> <code className="text-teal-300">[W]</code> <code className="text-orange-300">[D]</code>.
             </p>
           </div>
 
@@ -180,8 +199,8 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
           <div className="flex flex-wrap gap-2">
             {[
               { id: 'rules', label: '1. 4 Công Thức Xương B2+' },
-              { id: 'p1', label: '2. Part 1 (22 đề → 5 Siêu Cụm)' },
-              { id: 'pics', label: '3. Part 2 & 3 (8 Tranh → 3 Cụm)' },
+              { id: 'p1', label: '2. Part 1 (22 đề → 5 Cụm)' },
+              { id: 'pics', label: '3. Part 2 (30 đề) & Part 3 (32 cặp)' },
               { id: 'p4', label: '4. Part 4 (10 Đề → 2 Siêu Gói)' },
             ].map((tab) => (
               <button
@@ -277,7 +296,6 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
       {/* SECTION 2: PART 1 — 22 TOPICS COMPRESSED INTO 5 SUPER-CLUSTERS */}
       {section === 'p1' && (
         <div className="space-y-5">
-          {/* Pinned Master Equation Box */}
           <div className="rounded-2xl bg-slate-900 text-white p-5 shadow-md space-y-3 border border-indigo-500/30">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -310,7 +328,6 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
               />
             </div>
 
-            {/* Filter by Super-Cluster or HOT */}
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
               <div className="flex flex-wrap items-center gap-1.5">
                 <button
@@ -363,7 +380,6 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
             </div>
           </div>
 
-          {/* MODE 1: MATRIX TABLE */}
           {p1Mode === 'matrix' ? (
             <div className="rounded-2xl bg-white border border-slate-200 shadow-xs overflow-hidden">
               <div className="overflow-x-auto">
@@ -415,7 +431,6 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
               </div>
             </div>
           ) : (
-            /* MODE 2: GROUPED BY 5 SUPER-CLUSTERS */
             <div className="space-y-6">
               {clustersToDisplay.map((cluster) => {
                 const items = visibleP1.filter((i) => i.clusterId === cluster.id)
@@ -502,89 +517,346 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
         </div>
       )}
 
-      {/* SECTION 3: PART 2 & 3 PICTURES */}
+      {/* SECTION 3: FULL PART 2 (26 SETS / 30 EDULIFE TOPICS) & FULL PART 3 (24 PAIRS / 32 EDULIFE PAIRS) */}
       {section === 'pics' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-4 space-y-2">
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">
-              8 Đề Tranh HOT T12 → 3 Cụm · Cùng Mã [T][C][V][B][E][W][D]
-            </div>
-            {SPEAKING_PICTURE_DRILLS.map((pic) => (
+        <div className="space-y-4">
+          {/* Sub-controls bar */}
+          <div className="rounded-2xl bg-slate-900 text-white p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
               <button
-                key={pic.id}
-                onClick={() => setSelectedPicId(pic.id)}
-                className={`w-full text-left rounded-xl p-3.5 border transition cursor-pointer ${
-                  selectedPicId === pic.id
-                    ? 'bg-indigo-600 text-white border-indigo-600 shadow'
-                    : 'bg-white text-slate-800 border-slate-200 hover:border-indigo-300'
+                onClick={() => setPicPartTab('p2')}
+                className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold cursor-pointer ${
+                  picPartTab === 'p2' ? 'bg-amber-400 text-slate-950' : 'bg-white/10 text-slate-200 hover:bg-white/20'
                 }`}
               >
-                <div className="flex flex-wrap items-center justify-between gap-1 mb-1">
-                  <span
-                    className={`text-[10px] font-extrabold px-2 py-0.5 rounded-md ${
-                      selectedPicId === pic.id ? 'bg-white/20 text-white' : 'bg-emerald-50 text-emerald-800'
-                    }`}
-                  >
-                    {pic.part} · {pic.clusterTag}
-                  </span>
-                  <span
-                    className={`text-[10px] font-bold ${selectedPicId === pic.id ? 'text-amber-300' : 'text-amber-600'}`}
-                  >
-                    {pic.hotDate}
-                  </span>
-                </div>
-                <div className="text-xs sm:text-sm font-bold">{pic.title}</div>
+                Part 2: Tả 1 Tranh ({FULL_P2_BANK.length} nhóm / 30 đề 2026)
               </button>
-            ))}
-          </div>
-
-          <div className="lg:col-span-8 rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
-              <div className="flex items-center gap-2">
-                <ImageIcon className="w-5 h-5 text-indigo-600" />
-                <div>
-                  <h2 className="text-lg font-extrabold text-slate-900">{activePic.title}</h2>
-                  <span className="text-xs font-semibold text-emerald-700">{activePic.clusterTag}</span>
-                </div>
-              </div>
-              <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">
-                {activePic.part} · 45s/câu · Chuẩn B2+
-              </span>
+              <button
+                onClick={() => setPicPartTab('p3')}
+                className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold cursor-pointer ${
+                  picPartTab === 'p3' ? 'bg-amber-400 text-slate-950' : 'bg-white/10 text-slate-200 hover:bg-white/20'
+                }`}
+              >
+                Part 3: So Sánh 2 Tranh ({FULL_P3_BANK.length} cặp / 32 đề 2026)
+              </button>
             </div>
 
-            {[
-              { label: 'Q1 (Khung B2+ cố định — mã [T][V][W][E][D])', prompt: activePic.q1Prompt, tpl: activePic.q1Template },
-              { label: 'Q2 (Khung B2+ cố định — mã [T][C][V][W][E])', prompt: activePic.q2Prompt, tpl: activePic.q2Template },
-              { label: 'Q3 (1 Khung [T] → [B] → [B] dùng CHUNG cho cả Part 2 & Part 3!)', prompt: activePic.q3Prompt, tpl: activePic.q3Template },
-            ].map((q) => {
-              const filled = fillProfile(q.tpl, profile)
-              return (
-                <div key={q.label} className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700">
-                      {q.label}
-                    </span>
-                    <button
-                      onClick={() => speakSample(filled)}
-                      className="inline-flex items-center gap-1 text-xs font-bold text-indigo-700 hover:text-indigo-900 cursor-pointer"
-                    >
-                      <Volume2 className="w-3.5 h-3.5" /> Nghe mẫu
-                    </button>
-                  </div>
-                  <div className="text-sm font-bold text-slate-900">{q.prompt}</div>
-                  {hideSamples ? (
-                    <div className="text-xs italic text-slate-500 py-2">
-                      Đang ẩn bài mẫu — Bấm Timer 45s và ráp đúng mã vào Khung B2+!
-                    </div>
-                  ) : (
-                    <p className="text-xs sm:text-sm text-slate-700 leading-relaxed bg-white rounded-lg p-3.5 border border-slate-200/70">
-                      <FormulaRenderer text={filled} showCodeBadges={showCodeBadges} />
-                    </p>
-                  )}
-                </div>
-              )
-            })}
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                onClick={() => setPicHotOnly((v) => !v)}
+                className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
+                  picHotOnly ? 'bg-rose-500 text-white' : 'bg-white/10 text-amber-300 hover:bg-white/20'
+                }`}
+              >
+                <Flame className="w-3.5 h-3.5" />
+                {picHotOnly ? 'Đang lọc Đề HOT T12 (đến 24/12)' : 'Chỉ xem Đề HOT T12 (đến 24/12)'}
+              </button>
+              <button
+                onClick={() => setPicMode((m) => (m === 'detail' ? 'matrix' : 'detail'))}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white text-slate-950 text-xs font-bold cursor-pointer"
+              >
+                {picMode === 'detail' ? (
+                  <>
+                    <Table2 className="w-3.5 h-3.5" /> Xem Bảng Ma Trận Trọn Bộ
+                  </>
+                ) : (
+                  <>
+                    <LayoutGrid className="w-3.5 h-3.5" /> Xem Chi Tiết Q1–Q2–Q3
+                  </>
+                )}
+              </button>
+            </div>
           </div>
+
+          {/* PART 2 */}
+          {picPartTab === 'p2' &&
+            (picMode === 'matrix' ? (
+              <div className="rounded-2xl bg-white border border-slate-200 shadow-xs overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr className="bg-slate-100 border-b border-slate-200 text-slate-700">
+                        <th className="p-3 font-extrabold">Part 2 ({visibleP2.length} nhóm)</th>
+                        <th className="p-3 font-extrabold text-emerald-800">[V] Hành động chính trong tranh</th>
+                        <th className="p-3 font-extrabold text-teal-800">[W] Địa điểm</th>
+                        <th className="p-3 font-extrabold text-sky-800">[T] Chủ đề Q3</th>
+                        <th className="p-3 font-extrabold text-amber-800">[B] 2 Lợi ích Q3</th>
+                        <th className="p-3 font-extrabold text-center">Loa Q1</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {visibleP2.map((p) => (
+                        <tr
+                          key={p.id}
+                          onClick={() => {
+                            setSelectedP2Id(p.id)
+                            setPicMode('detail')
+                          }}
+                          className="hover:bg-indigo-50/40 cursor-pointer align-top"
+                        >
+                          <td className="p-3 font-bold text-slate-900 min-w-[170px]">
+                            <div className="flex flex-wrap gap-1 mb-0.5">
+                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800">
+                                {p.cluster}
+                              </span>
+                              {p.hotDec2026 && (
+                                <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">
+                                  {p.hotDec2026}
+                                </span>
+                              )}
+                            </div>
+                            {p.num}. {p.title}
+                          </td>
+                          <td className="p-3 text-emerald-950">{p.q1V1}</td>
+                          <td className="p-3 text-teal-950">{p.q1W1}</td>
+                          <td className="p-3 font-mono text-sky-950">{p.q3T}</td>
+                          <td className="p-3 text-amber-950">1) {p.q3B1} · 2) {p.q3B2}</td>
+                          <td className="p-3 text-center" onClick={(e) => e.stopPropagation()}>
+                            <button
+                              onClick={() => speakSample(buildP2Q1(p))}
+                              className="p-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 cursor-pointer"
+                            >
+                              <Volume2 className="w-4 h-4" />
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <div className="lg:col-span-4 space-y-1.5 max-h-[680px] overflow-y-auto pr-1">
+                  {visibleP2.map((p) => (
+                    <button
+                      key={p.id}
+                      onClick={() => setSelectedP2Id(p.id)}
+                      className={`w-full text-left rounded-xl p-3 border transition cursor-pointer ${
+                        activeP2.id === p.id
+                          ? 'bg-indigo-600 text-white border-indigo-600 shadow'
+                          : 'bg-white text-slate-800 border-slate-200 hover:border-indigo-300'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-1 mb-0.5">
+                        <span
+                          className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                            activeP2.id === p.id ? 'bg-white/20 text-white' : 'bg-emerald-50 text-emerald-800'
+                          }`}
+                        >
+                          {p.cluster}
+                        </span>
+                        {p.hotDec2026 && (
+                          <span className={`text-[10px] font-extrabold ${activeP2.id === p.id ? 'text-amber-300' : 'text-amber-600'}`}>
+                            {p.hotDec2026}
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-xs font-bold leading-snug">
+                        {p.num}. {p.title}
+                      </div>
+                    </button>
+                  ))}
+                </div>
+
+                <div className="lg:col-span-8 rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                    <div className="flex items-center gap-2">
+                      <ImageIcon className="w-5 h-5 text-indigo-600" />
+                      <div>
+                        <h2 className="text-lg font-extrabold text-slate-900">
+                          Part 2 · #{activeP2.num}: {activeP2.title}
+                        </h2>
+                        <span className="text-xs font-semibold text-emerald-700">{activeP2.cluster}</span>
+                      </div>
+                    </div>
+                    {activeP2.hotDec2026 && (
+                      <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">
+                        {activeP2.hotDec2026}
+                      </span>
+                    )}
+                  </div>
+
+                  {[
+                    { label: 'Q1 (1 Khung Tả Tranh B2+ cố định · 45s)', prompt: 'Describe this picture.', tpl: buildP2Q1(activeP2) },
+                    { label: 'Q2 (Kéo về Vũ trụ Câu chuyện của bạn · 45s)', prompt: activeP2.q2Prompt, tpl: buildP2Q2(activeP2) },
+                    { label: 'Q3 (Khung [T] → [B] → [B] dùng chung P2 & P3 · 45s)', prompt: activeP2.q3Prompt, tpl: buildP2Q3(activeP2) },
+                  ].map((q) => {
+                    const filled = fillProfile(q.tpl, profile)
+                    return (
+                      <div key={q.label} className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700">
+                            {q.label}
+                          </span>
+                          <button
+                            onClick={() => speakSample(filled)}
+                            className="inline-flex items-center gap-1 text-xs font-bold text-indigo-700 hover:text-indigo-900 cursor-pointer"
+                          >
+                            <Volume2 className="w-3.5 h-3.5" /> Nghe mẫu
+                          </button>
+                        </div>
+                        <div className="text-sm font-bold text-slate-900">{q.prompt}</div>
+                        {hideSamples ? (
+                          <div className="text-xs italic text-slate-500 py-2">
+                            Đang ẩn bài mẫu — Bấm Timer 45s và ghép đúng mã [V][W][E][C][T][B]!
+                          </div>
+                        ) : (
+                          <p className="text-xs sm:text-sm text-slate-700 leading-relaxed bg-white rounded-lg p-3.5 border border-slate-200/70">
+                            <FormulaRenderer text={filled} showCodeBadges={showCodeBadges} />
+                          </p>
+                        )}
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+            ))}
+
+          {/* PART 3 */}
+          {picPartTab === 'p3' &&
+            (picMode === 'matrix' ? (
+              <div className="rounded-2xl bg-white border border-slate-200 shadow-xs overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr className="bg-slate-100 border-b border-slate-200 text-slate-700">
+                        <th className="p-3 font-extrabold">Part 3 ({visibleP3.length} cặp)</th>
+                        <th className="p-3 font-extrabold text-sky-800">[T] Chủ đề chung</th>
+                        <th className="p-3 font-extrabold text-orange-800">[D1 vs D2] Cặp đối lập</th>
+                        <th className="p-3 font-extrabold text-amber-800">[B] 2 Lợi ích Q3</th>
+                        <th className="p-3 font-extrabold text-center">Loa Q1</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {visibleP3.map((p) => (
+                        <tr
+                          key={p.id}
+                          onClick={() => {
+                            setSelectedP3Id(p.id)
+                            setPicMode('detail')
+                          }}
+                          className="hover:bg-indigo-50/40 cursor-pointer align-top"
+                        >
+                          <td className="p-3 font-bold text-slate-900 min-w-[180px]">
+                            <div className="flex flex-wrap gap-1 mb-0.5">
+                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800">
+                                {p.cluster}
+                              </span>
+                              {p.hotDec2026 && (
+                                <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">
+                                  {p.hotDec2026}
+                                </span>
+                              )}
+                            </div>
+                            {p.num}. {p.title}
+                          </td>
+                          <td className="p-3 font-mono text-sky-950">{p.q1T}</td>
+                          <td className="p-3 text-orange-950">
+                            <strong>{p.q1D1}</strong> ↔ <strong>{p.q1D2}</strong>
+                          </td>
+                          <td className="p-3 text-amber-950">1) {p.q3B1} · 2) {p.q3B2}</td>
+                          <td className="p-3 text-center" onClick={(e) => e.stopPropagation()}>
+                            <button
+                              onClick={() => speakSample(buildP3Q1(p))}
+                              className="p-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 cursor-pointer"
+                            >
+                              <Volume2 className="w-4 h-4" />
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <div className="lg:col-span-4 space-y-1.5 max-h-[680px] overflow-y-auto pr-1">
+                  {visibleP3.map((p) => (
+                    <button
+                      key={p.id}
+                      onClick={() => setSelectedP3Id(p.id)}
+                      className={`w-full text-left rounded-xl p-3 border transition cursor-pointer ${
+                        activeP3.id === p.id
+                          ? 'bg-indigo-600 text-white border-indigo-600 shadow'
+                          : 'bg-white text-slate-800 border-slate-200 hover:border-indigo-300'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-1 mb-0.5">
+                        <span
+                          className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                            activeP3.id === p.id ? 'bg-white/20 text-white' : 'bg-emerald-50 text-emerald-800'
+                          }`}
+                        >
+                          {p.cluster}
+                        </span>
+                        {p.hotDec2026 && (
+                          <span className={`text-[10px] font-extrabold ${activeP3.id === p.id ? 'text-amber-300' : 'text-amber-600'}`}>
+                            {p.hotDec2026}
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-xs font-bold leading-snug">
+                        {p.num}. {p.title}
+                      </div>
+                    </button>
+                  ))}
+                </div>
+
+                <div className="lg:col-span-8 rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                    <div className="flex items-center gap-2">
+                      <ImageIcon className="w-5 h-5 text-indigo-600" />
+                      <div>
+                        <h2 className="text-lg font-extrabold text-slate-900">
+                          Part 3 · #{activeP3.num}: {activeP3.title}
+                        </h2>
+                        <span className="text-xs font-semibold text-emerald-700">{activeP3.cluster}</span>
+                      </div>
+                    </div>
+                    {activeP3.hotDec2026 && (
+                      <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">
+                        {activeP3.hotDec2026}
+                      </span>
+                    )}
+                  </div>
+
+                  {[
+                    { label: 'Q1 (1 Khung So Sánh B2+ cố định · mã [T][V][D] · 45s)', prompt: 'Compare these two pictures.', tpl: buildP3Q1(activeP3) },
+                    { label: 'Q2 (Câu điều kiện loại 2 + Vũ trụ chuyện · 45s)', prompt: activeP3.q2Prompt, tpl: buildP3Q2(activeP3) },
+                    { label: 'Q3 (Khung [T] → [B] → [B] dùng chung P2 & P3 · 45s)', prompt: activeP3.q3Prompt, tpl: buildP3Q3(activeP3) },
+                  ].map((q) => {
+                    const filled = fillProfile(q.tpl, profile)
+                    return (
+                      <div key={q.label} className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700">
+                            {q.label}
+                          </span>
+                          <button
+                            onClick={() => speakSample(filled)}
+                            className="inline-flex items-center gap-1 text-xs font-bold text-indigo-700 hover:text-indigo-900 cursor-pointer"
+                          >
+                            <Volume2 className="w-3.5 h-3.5" /> Nghe mẫu
+                          </button>
+                        </div>
+                        <div className="text-sm font-bold text-slate-900">{q.prompt}</div>
+                        {hideSamples ? (
+                          <div className="text-xs italic text-slate-500 py-2">
+                            Đang ẩn bài mẫu — Bấm Timer 45s và ghép đúng mã [T][V][D][C][B]!
+                          </div>
+                        ) : (
+                          <p className="text-xs sm:text-sm text-slate-700 leading-relaxed bg-white rounded-lg p-3.5 border border-slate-200/70">
+                            <FormulaRenderer text={filled} showCodeBadges={showCodeBadges} />
+                          </p>
+                        )}
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+            ))}
         </div>
       )}
 
