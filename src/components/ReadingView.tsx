@@ -78,21 +78,19 @@ export const ReadingView: React.FC = () => {
       <section className="rounded-2xl bg-gradient-to-r from-sky-950 via-slate-900 to-indigo-950 p-6 text-white shadow-md space-y-4">
         <div className="space-y-1.5 max-w-3xl">
           <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-sky-300">
-            <BookMarked className="w-4 h-4" /> Reading Lab — Kho đề Edulife + Cảnh báo Đảo Đoạn T12/2026
+            <BookMarked className="w-4 h-4" /> Đọc
           </div>
           <h1 className="text-2xl font-extrabold">
-            Reading Part 1–5: Mẹo Nối Logic & Phòng Luyện Xáo Trộn (Chống Lệch Tủ)
+            Xếp câu và nối tiêu đề
           </h1>
-          <p className="text-sm text-slate-200">
-            Tháng 12/2026 các bài tủ như <em>Four-Day Workweek</em> và <em>Mountain Summits</em> bị <strong>đảo thứ tự đoạn văn</strong>! Luyện trực tiếp ở chế độ <strong>Xáo trộn ngẫu nhiên</strong> để hiểu đúng từ khóa & paraphrase.
-          </p>
+          <p className="text-sm text-slate-200">Đoạn văn được xáo trộn mỗi lần làm, để tìm ý chính thay vì nhớ thứ tự. Phần điền từ và nối ý kiến bốn người có trong mục Kiểm tra.</p>
         </div>
 
         <div className="flex flex-wrap gap-2">
           {[
-            { id: 'headings', label: '🔥 Part 5: Nối Tiêu Đề (Chế độ Xáo Trộn)' },
-            { id: 'order', label: '🔥 Part 2–3: Sắp Xếp Câu (Films / Transport)' },
-            { id: 'rules', label: 'Quy Tắc Vàng 5 Part Reading' },
+            { id: 'headings', label: 'Nối tiêu đề' },
+            { id: 'order', label: 'Sắp xếp câu' },
+            { id: 'rules', label: 'Cách làm từng phần' },
           ].map((t) => (
             <button
               key={t.id}

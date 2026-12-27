@@ -19,21 +19,21 @@ export const READING_RULES: ReadingPartRule[] = [
     format: 'Cho câu 0 làm mẫu, sắp xếp 5 câu còn lại thành mạch truyện/quy trình logic.',
     timeBudget: '8 phút (4p/đoạn)',
     mnemonic: 'BỘ 3 DẤU HIỆU NỐI: (1) Thời gian: First → Next → Then → After that → Finally/Now; (2) Đại từ: Danh từ xuất hiện trước → He/She/They/This/That/These nối ngay sau; (3) Mạo từ: a/an (lần đầu) → the (lần hai).',
-    warningDec2026: 'HOT T12/2026: Films, History of Transportation, New Coffee Shop, Famous Singer, Library Card, Finding Hotel.',
+    warningDec2026: 'Câu đầu đã cho sẵn. Tìm câu nhắc lại một từ trong câu đó trước.',
   },
   {
     part: 'Part 4: Nối quan điểm 4 người (A–B–C–D) với 7 câu hỏi',
     format: '4 đoạn ngắn về cùng 1 chủ đề, trả lời "Who thinks...?" (7 câu).',
     timeBudget: '10 phút',
     mnemonic: 'Đọc 7 câu hỏi gạch từ khóa TRƯỚC → Đọc trọn Người A chốt hết các câu của A → Tiếp B → C → D. Không nhảy qua nhảy lại gây rối mắt!',
-    warningDec2026: 'T12/2026 có nhiều bài mới (Healthy Diet, Job Interview, Public Transport) bên cạnh Music Festival, Childhood Games. Luôn đọc ý paraphrase!',
+    warningDec2026: 'Đáp án thường dùng từ khác với đoạn văn. Tìm ý giống nhau, không tìm từ giống nhau.',
   },
   {
     part: 'Part 5: Nối 7 tiêu đề (Matching Headings)',
     format: '7 đoạn văn + 8 tiêu đề (dư 1 tiêu đề nhiễu). Đây là phần quyết định B2/C1!',
     timeBudget: '14 phút',
     mnemonic: 'ĐỌC CÂU ĐẦU + CÂU CUỐI mỗi đoạn → Tự tóm 1 cụm ý chính trong đầu → Tìm tiêu đề đồng nghĩa (paraphrase). Làm đoạn dễ/ngắn trước để loại trừ!',
-    warningDec2026: 'CẢNH BÁO ĐỎ T12/2026: British Council ĐẢO THỨ TỰ đoạn văn ở Four-Day Workweek & Mountain Summits! Phải luyện chế độ Xáo Trộn bên dưới, tuyệt đối không học vẹt A-B-C-D!',
+    warningDec2026: 'Không nhớ thứ tự tiêu đề. Đoạn văn có thể được sắp khác đi.',
   },
 ]
 
@@ -50,20 +50,20 @@ export const ORDERING_DRILLS: OrderingDrill[] = [
   {
     id: 'ord-films',
     title: 'Films (Lịch sử điện ảnh)',
-    hotBadge: '🔥 Siêu HOT 2026 (9+ ca)',
+    hotBadge: 'Bài luyện',
     leadSentence: '0. The first film was shown in 1895 in Paris, France.',
     correctOrder: [
       { id: 'f1', text: 'Old movies were very different from today’s movies.', clue: 'Mở ý chung so sánh phim cũ vs phim nay sau câu 0.' },
       { id: 'f2', text: 'That’s because the movies were only in black and white, and sometimes without sound.', clue: '"That’s because" giải thích trực tiếp cho "very different".' },
       { id: 'f3', text: 'Not only did these technological limitations exist, the movies were also low budget.', clue: '"these technological limitations" nối trực tiếp "black and white / without sound".' },
       { id: 'f4', text: 'Due to the lack of money, actors also had few opportunities to earn money through acting.', clue: '"the lack of money" nối trực tiếp "low budget".' },
-      { id: 'f5', text: 'Now things have changed, actors and filmmakers can earn millions of dollars from film production.', clue: '"Now things have changed" chốt đối lập quá khứ → hiện tại.' },
+      { id: 'f5', text: 'Now things have changed, and actors and filmmakers can earn millions of dollars from film production.', clue: '"Now things have changed" chốt đối lập quá khứ → hiện tại.' },
     ],
   },
   {
     id: 'ord-report',
     title: 'How to Submit a Report (Quy trình nộp bài)',
-    hotBadge: '🔥 Kho đề Edulife',
+    hotBadge: 'Bài luyện',
     leadSentence: '0. Follow these simple steps to complete your assignment.',
     correctOrder: [
       { id: 'r1', text: 'Before you start to write your report, you should look at websites for the information you need.', clue: '"Before you start" luôn mở đầu quy trình.' },
@@ -76,7 +76,7 @@ export const ORDERING_DRILLS: OrderingDrill[] = [
   {
     id: 'ord-transport',
     title: 'The History of Transportation (Lịch sử giao thông)',
-    hotBadge: '🔥 HOT 20/12/2026',
+    hotBadge: 'Bài luyện',
     leadSentence: '0. People have always looked for faster ways to travel from place to place.',
     correctOrder: [
       { id: 't1', text: 'In ancient times, walking and riding horses were the only options for covering long distances.', clue: 'Mốc thời gian xa nhất: "In ancient times".' },
@@ -105,7 +105,7 @@ export const HEADING_PASSAGES: HeadingPassage[] = [
   {
     id: 'head-four-day',
     title: 'The Arrival of the Four-Day Workweek',
-    hotBadge: '🔥 #1 HOT T12/2026 (Từ kho Edulife + Review)',
+    hotBadge: 'Bài luyện',
     distractorHeading: 'A rapid increase in company profits worldwide',
     paragraphs: [
       {
@@ -155,13 +155,13 @@ export const HEADING_PASSAGES: HeadingPassage[] = [
   {
     id: 'head-mountains',
     title: 'Mountain Summits (Chinh phục đỉnh núi)',
-    hotBadge: '🔥 #1 HOT 20/12/2026 (Từ kho Edulife)',
+    hotBadge: 'Bài luyện',
     distractorHeading: 'The environmental damage caused by ski resorts',
     paragraphs: [
       {
         id: 'mt-1',
         text: 'The term "mountain" has evolved over time. Before the 19th century, people were shy about conquering mountains. Today, with technology, mountains symbolize challenges to overcome or destinations for adventure.',
-        correctHeading: 'Changing the perspective towards mountain',
+        correctHeading: 'Changing the perspective towards mountains',
         keyClue: 'evolved over time... before 19th century vs today = thay đổi góc nhìn về núi.',
       },
       {
@@ -205,18 +205,18 @@ export const HEADING_PASSAGES: HeadingPassage[] = [
   {
     id: 'head-women-math',
     title: 'Women Mathematicians (Nữ toán học)',
-    hotBadge: '🔥 Siêu HOT 2026 (9+ ca · Kho Edulife)',
+    hotBadge: 'Bài luyện',
     distractorHeading: 'Why fewer students choose pure mathematics today',
     paragraphs: [
       {
         id: 'wm-1',
-        text: 'In 2014, Maryam Mirzakhani became the first woman in 70 years to win the Fields Medal. For centuries, women’s mathematical achievements were omitted from historical records or erased.',
+        text: 'It took until 2014 for a woman, Maryam Mirzakhani, to win the Fields Medal. For centuries, women’s mathematical achievements were omitted from historical records or erased.',
         correctHeading: 'Gender obscures achievements',
         keyClue: 'omitted from historical records / erasure = giới tính che khuất thành tựu.',
       },
       {
         id: 'wm-2',
-        text: 'Largely self-taught despite obstacles, Sophie Germain made major contributions to number theory and won the prestigious Paris Academy of Sciences prize in 1816 — a turning point acknowledging women in science.',
+        text: 'Largely self-taught despite obstacles, Sophie Germain made major contributions to number theory and in 1816 became the first woman to win a prize from the Paris Academy of Sciences — a turning point in the acknowledgment of women in science.',
         correctHeading: 'Acknowledging achievement of a pioneer',
         keyClue: 'first woman to win... turning point in acknowledgment = ghi nhận người tiên phong.',
       },
@@ -228,15 +228,15 @@ export const HEADING_PASSAGES: HeadingPassage[] = [
       },
       {
         id: 'wm-4',
-        text: 'Millicent Fawcett delivered a lecture on Newton at just 19 and spent decades advocating for women’s education and suffrage, demonstrating lifelong intellectual capability.',
+        text: 'One young mathematician delivered a lecture on Newton at just 19 and spent decades advocating for women’s education and suffrage, demonstrating lifelong intellectual capability.',
         correctHeading: 'A long career showing exceptional ability',
-        keyClue: 'at 19... over the decades... exceptional capabilities = sự nghiệp dài thể hiện năng lực xuất chúng.',
+        keyClue: 'at just 19... spent decades... lifelong intellectual capability = sự nghiệp dài thể hiện năng lực xuất chúng.',
       },
       {
         id: 'wm-5',
         text: 'Calling female mathematicians "women geniuses" or "female prodigies" may unintentionally imply that excellence is rare among women rather than the result of hard work.',
         correctHeading: 'Labels can change perspective on people',
-        keyClue: 'gender label... unintentionally reinforce = nhãn dán làm thay đổi cách nhìn.',
+        keyClue: '"women geniuses"... unintentionally imply = nhãn dán làm thay đổi cách nhìn.',
       },
       {
         id: 'wm-6',
@@ -356,7 +356,7 @@ export const GRAMMAR_QUIZ: GrammarQuizQuestion[] = [
     id: 'gq-4',
     type: 'Grammar',
     question: 'If I _____ you, I would practice Listening in short 7-minute sprints.',
-    options: ['am', 'was', 'were'],
+    options: ['am', 'will be', 'were'],
     correctIndex: 2,
     explanation: 'Câu điều kiện loại 2 đưa lời khuyên: "If I were you, I would + V1".',
   },

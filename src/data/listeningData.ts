@@ -19,30 +19,26 @@ export const BRAIN_BATTERY_PROTOCOL = [
   {
     phase: 'Chặng 1 (Phút 0–8)',
     range: 'Câu 1 – Câu 7 (Part 1)',
-    energy: 'Pin não 100% → 85%',
     strategy:
-      'Đọc câu hỏi + 3 đáp án TRƯỚC khi bấm Play (5 giây). Nghe lượt 1 chốt luôn nếu nghe rõ từ chốt sau "but/actually". BỎ QUA LƯỢT 2 ở các câu chắc 100% để giữ pin não!',
+      'Đọc câu hỏi + 3 đáp án TRƯỚC khi bấm Play (5 giây). Nghe lượt 1 chốt luôn nếu nghe rõ từ chốt sau "but/actually". BỎ QUA LƯỢT 2 ở các câu chắc 100% để giữ sức.',
   },
   {
     phase: 'Chặng 2 (Phút 8–16)',
     range: 'Câu 8 – Câu 13 (Part 1)',
-    energy: 'Pin não 85% → 70%',
     strategy:
-      'Dừng 5 giây hít sâu trước câu 8! Đây là lúc não bắt đầu dễ trượt. Cực cảnh giác 6 bẫy số/giờ/giá tiền/phủ định. Câu nào lỡ hụt nhịp thì nghe lượt 2 ngay, tuyệt đối không hoang mang.',
+      'Dừng 5 giây hít sâu trước câu 8! Cực cảnh giác 6 bẫy số/giờ/giá tiền/phủ định. Câu nào lỡ hụt nhịp thì nghe lượt 2 ngay, tuyệt đối không hoang mang.',
   },
   {
     phase: 'Chặng 3 (Phút 16–28)',
     range: 'Câu 14 (4 người) + Câu 15 (Nam/Nữ/Both)',
-    energy: 'Pin não 70% → 45% (VÙNG ĂN ĐIỂM B2)',
     strategy:
-      'Nghỉ 10 giây thả lỏng vai, chớp mắt! Q14: đọc 6 ý và GẠCH 2 ý lệch hẳn trước khi bấm Play. Q15: giây đầu tiên ghi ngay M hoặc W cho người mở lời; chỉ chọn BOTH khi nghe tín hiệu đồng ý rõ ràng (Exactly / Same here).',
+      'Nghỉ 10 giây thả lỏng vai, chớp mắt! Q14: đọc cả 6 ý trước khi bấm Play, KHÔNG gạch ý nào khi chưa nghe. Q15: giây đầu tiên ghi ngay M hoặc W cho người mở lời; chọn BOTH khi cả hai cùng nêu hoặc cùng đồng ý với đúng ý đó (Exactly / Same here, hoặc nói lại bằng từ khác).',
   },
   {
     phase: 'Chặng 4 (Phút 28–40)',
     range: 'Câu 16 & Câu 17 (2 Bài Độc Thoại)',
-    energy: 'Pin não 45% → 15% (NƯỚC RÚT)',
     strategy:
-      'Nghỉ 10 giây Reset não lần cuối! Áp dụng Quy tắc Cắt Đôi: Câu hỏi 1 nằm ở NỬA ĐẦU bài nói (chi tiết/lý do); Câu hỏi 2 nằm ở NỬA SAU sau "Overall / Personally / However" (thái độ/kết luận). Bấm nghe đủ cả 2 lượt!',
+      'Nghỉ 10 giây. Đọc cả hai câu hỏi trước rồi nghe trọn bài. Câu 1 thường ở nửa đầu, câu 2 thường ở nửa sau, nhưng không phải lúc nào cũng vậy. Thái độ, kết luận hay đứng sau "Overall / Personally / However". Bấm nghe đủ cả 2 lượt!',
   },
 ]
 
@@ -50,13 +46,13 @@ export const LISTENING_CLUSTERS: ListeningCluster[] = [
   {
     id: 'health-life',
     name: 'Cụm 1: Sức khỏe, Thể thao & Đời sống',
-    tagline: 'Chủ đề đời thường — cực hay ra Q14 & Q16–17 trong tháng 12/2026',
+    tagline: 'Chủ đề đời thường, hay gặp ở Q14 và Q16–17',
     color: 'emerald',
     topics: [
       {
         title: 'The Place to Run (Nơi chạy bộ)',
         part: 'Q14 (4 người)',
-        hotDate: 'Ra 19–20/12',
+        hotDate: 'Theo review: 19–20/12',
         memoryHook: '4 người chọn 4 địa điểm chạy khác nhau: Street / Seaside / Running track / Fitness centre (gym)',
         paraphrases: [
           { spoken: 'by the ocean / coastal breeze / near the water', option: 'The seaside' },
@@ -69,7 +65,7 @@ export const LISTENING_CLUSTERS: ListeningCluster[] = [
       {
         title: 'Do Exercise / Outdoor Activities',
         part: 'Q14 (4 người)',
-        hotDate: 'Ra 07–16/12',
+        hotDate: 'Theo review: 07–16/12',
         memoryHook: 'Lý do tập thể thao: Cải thiện hiệu suất công việc · Vui bên bạn bè · Thấy rất mệt · Không thích/ghét tập',
         paraphrases: [
           { spoken: 'clear my head for the office / focus better at work', option: 'Improves work performance' },
@@ -82,7 +78,7 @@ export const LISTENING_CLUSTERS: ListeningCluster[] = [
       {
         title: 'Online Shopping / Shopping Habits',
         part: 'Q14 (4 người)',
-        hotDate: 'Ra 12/12',
+        hotDate: 'Theo review: 12/12',
         memoryHook: 'Lý do mua online: Tiết kiệm thời gian · So sánh giá rẻ hơn · Đa dạng mẫu mã · Tránh đông đúc',
         paraphrases: [
           { spoken: 'no queues / packed malls drive me crazy', option: 'Avoiding crowded places' },
@@ -95,7 +91,7 @@ export const LISTENING_CLUSTERS: ListeningCluster[] = [
       {
         title: 'Managing Financial Spending / Saving Money',
         part: 'Q16–17 (Độc thoại)',
-        hotDate: 'Ra 19/12',
+        hotDate: 'Theo review: 19/12',
         memoryHook: 'Cách tiết kiệm khi mua sắm: lập ngân sách, tránh mua theo cảm hứng (impulse buying), xem đánh giá trước.',
         paraphrases: [
           { spoken: 'buying things on a whim without thinking', option: 'Impulse spending' },
@@ -109,13 +105,13 @@ export const LISTENING_CLUSTERS: ListeningCluster[] = [
   {
     id: 'tech-study',
     name: 'Cụm 2: Công nghệ, Học tập & Công việc',
-    tagline: 'Tần suất cao nhất ở Q15 (Man/Woman/Both) & Q16–17 tháng 12/2026',
+    tagline: 'Hay gặp ở Q15 (Man/Woman/Both) và Q16–17',
     color: 'indigo',
     topics: [
       {
         title: 'University & Technology / Information Technology',
         part: 'Q15 (Nam/Nữ/Both)',
-        hotDate: 'Ra 05/12 & 10/12 & 19/12',
+        hotDate: 'Theo review: 05/12 & 10/12 & 19/12',
         memoryHook: 'Tranh luận: Công nghệ giúp tra cứu nhanh hơn, học tiếp đại học, tương tác xã hội giảm, sự cạnh tranh tăng.',
         paraphrases: [
           { spoken: 'instant access to academic papers / online lectures', option: 'Technology makes studying easier' },
@@ -127,7 +123,7 @@ export const LISTENING_CLUSTERS: ListeningCluster[] = [
       {
         title: 'Homeschooling (Học tại nhà)',
         part: 'Q15 (Nam/Nữ/Both)',
-        hotDate: 'Ra 12–13/12',
+        hotDate: 'Theo review: 12–13/12',
         memoryHook: 'Tranh luận 2 chiều: Tốc độ học linh hoạt cá nhân hóa vs Thiếu kỹ năng giao tiếp bạn bè & áp lực lên cha mẹ.',
         paraphrases: [
           { spoken: 'learn at their own pace / tailor lessons to strengths', option: 'Personalized learning' },
@@ -139,7 +135,7 @@ export const LISTENING_CLUSTERS: ListeningCluster[] = [
       {
         title: 'A Break from Studying (Tạm nghỉ học / Gap Year)',
         part: 'Q16–17 (Độc thoại)',
-        hotDate: 'Ra 07/12 & 20/12',
+        hotDate: 'Theo review: 07/12 & 20/12',
         memoryHook: 'Nhân vật tạm nghỉ trước đại học vì chưa sẵn sàng học cao hơn (wasn’t ready for higher education) & muốn tích lũy trải nghiệm thực tế.',
         paraphrases: [
           { spoken: 'burnt out after high school / unsure what major to pick', option: 'Not ready for higher education' },
@@ -151,7 +147,7 @@ export const LISTENING_CLUSTERS: ListeningCluster[] = [
       {
         title: 'Remote Work / Work from Home',
         part: 'Q16–17 (Độc thoại)',
-        hotDate: 'Ra 10/12',
+        hotDate: 'Theo review: 10/12',
         memoryHook: 'Làm việc từ xa: KHÔNG như cô ấy kỳ vọng ban đầu + thành công phụ thuộc rất nhiều vào tính tự giác bản thân.',
         paraphrases: [
           { spoken: 'imagined relaxing in pajamas, turned out totally different', option: 'Not as expected' },
@@ -165,13 +161,13 @@ export const LISTENING_CLUSTERS: ListeningCluster[] = [
   {
     id: 'art-books',
     name: 'Cụm 3: Nghệ thuật, Sách & Văn hóa',
-    tagline: 'Các bài độc thoại Q16–17 kinh điển xoay vòng xuyên suốt 2026',
+    tagline: 'Thường là bài độc thoại Q16–17',
     color: 'amber',
     topics: [
       {
         title: 'Greek Art Exhibition / James Panos’s Painting',
         part: 'Q16–17 (Độc thoại)',
-        hotDate: 'Ra 13/12 & 20/12',
+        hotDate: 'Theo review: 13/12 & 20/12',
         memoryHook: 'Triển lãm tranh của James Panos: cách trưng bày / góc nhìn mới mẻ về nghệ thuật Hy Lạp, không gian hoặc đối tượng khách tham quan.',
         paraphrases: [
           { spoken: 'written for art historians rather than casual visitors', option: 'Hard for beginners / newcomers' },
@@ -183,7 +179,7 @@ export const LISTENING_CLUSTERS: ListeningCluster[] = [
       {
         title: 'Criticism of a New Novel / Book Critic / Writer’s Block',
         part: 'Q16–17 (Độc thoại)',
-        hotDate: 'Ra 05/12, 10/12, 13/12, 19/12',
+        hotDate: 'Theo review: 05/12, 10/12, 13/12, 19/12',
         memoryHook: 'Sách mới khác hẳn các tác phẩm trước của tác giả; tác giả nên lắng nghe góp ý từ độc giả cho tác phẩm sau; vượt qua Writer’s block bằng cách đổi thói quen.',
         paraphrases: [
           { spoken: 'a complete departure from his earlier thrillers', option: 'Different from previous works' },
@@ -195,7 +191,7 @@ export const LISTENING_CLUSTERS: ListeningCluster[] = [
       {
         title: 'A Musician’s Life / Music & Singer / Art',
         part: 'Q15 (Nam/Nữ/Both)',
-        hotDate: 'Ra 07/12 & 16/12',
+        hotDate: 'Theo review: 07/12 & 16/12',
         memoryHook: 'Nghề nghệ sĩ trông hào nhoáng nhưng áp lực lịch diễn; nghệ thuật cần được nhà nước hỗ trợ hay tự do sáng tạo.',
         paraphrases: [
           { spoken: 'glamorous on stage, lonely on tour', option: 'Hidden pressures of fame' },
@@ -208,13 +204,13 @@ export const LISTENING_CLUSTERS: ListeningCluster[] = [
   {
     id: 'env-society',
     name: 'Cụm 4: Môi trường, Đô thị & Xã hội',
-    tagline: 'Chủ đề mới nổi cuối năm 2026 ở B1–C1',
+    tagline: 'Chủ đề ý kiến và thái độ',
     color: 'rose',
     topics: [
       {
         title: 'Urban Farming (Nông nghiệp đô thị / Vườn sân thượng)',
         part: 'Q15 (Nam/Nữ/Both)',
-        hotDate: 'Ra 14/12',
+        hotDate: 'Theo review: 14/12',
         memoryHook: 'Tranh luận trồng rau trên sân thượng thành phố: tốt cho gắn kết cộng đồng & thực phẩm tươi, nhưng sản lượng không đủ nuôi cả thành phố & chi phí đầu tư cao.',
         paraphrases: [
           { spoken: 'brings neighbors together / green spaces in concrete jungles', option: 'Benefits local community' },
@@ -226,7 +222,7 @@ export const LISTENING_CLUSTERS: ListeningCluster[] = [
       {
         title: 'Politics / Cultural Differences at Work',
         part: 'Q15 (Nam/Nữ/Both)',
-        hotDate: 'Ra 07/12 & 19/12',
+        hotDate: 'Theo review: 07/12 & 19/12',
         memoryHook: 'Chính trị (nữ thường mở lời trước) & khác biệt văn hóa công sở: người trẻ ít quan tâm tin tức truyền thống, cần tôn trọng phong cách giao tiếp khác nhau.',
         paraphrases: [
           { spoken: 'young voters get news from short clips rather than newspapers', option: 'Changing media habits' },
@@ -237,14 +233,14 @@ export const LISTENING_CLUSTERS: ListeningCluster[] = [
       {
         title: 'A Regional Development Plan / Research into Happiness',
         part: 'Q16–17 (Độc thoại)',
-        hotDate: 'Ra 19/12',
+        hotDate: 'Theo review: 19/12',
         memoryHook: 'Kế hoạch phát triển vùng (cân bằng hạ tầng mới vs bảo tồn cảnh quan địa phương); Nghiên cứu hạnh phúc (tiền bạc chỉ giúp đến một ngưỡng, mối quan hệ mới bền vững).',
         paraphrases: [
           { spoken: 'locals weren’t consulted before construction began', option: 'Residents were not informed' },
           { spoken: 'short-term profit at the expense of green parks', option: 'Short-sighted planning' },
           { spoken: 'strong friendships matter more than luxury goods', option: 'Social bonds drive happiness' },
         ],
-        trapWarning: 'Cực kỳ chú ý các tính từ chỉ thái độ: skeptical (hoài nghi), concerned (lo ngại), optimistic (lạc quan), frustrated (thất vọng).',
+        trapWarning: 'Cực kỳ chú ý các tính từ chỉ thái độ: skeptical (hoài nghi), concerned (lo ngại), optimistic (lạc quan), frustrated (bực bội), disappointed (thất vọng).',
       },
     ],
   },
@@ -259,7 +255,7 @@ export const PART1_SIX_TRAPS = [
   {
     trap: '2. Bẫy Giá Gốc vs Giá Sau Giảm',
     example: '"The jacket is normally £80, or £60 for members, and today we’re offering an extra £10 off."',
-    rule: 'Nghe kỹ hỏi giá gốc, giá thành viên hay giá cuối cùng phải trả (£50).',
+    rule: 'Nghe kỹ hỏi giá gốc, giá thành viên hay giá cuối cùng phải trả (thành viên £50, người khác £70).',
   },
   {
     trap: '3. Bẫy Ý Định vs Thực Tế (Phủ Định)',
@@ -308,7 +304,7 @@ export const Q15_SIGNALS = [
     ],
   },
   {
-    verdict: 'BẪY NỬA VỜI → VẪN LÀ 1 NGƯỜI!',
+    verdict: 'BẪY NỬA VỜI → THƯỜNG LÀ 1 NGƯỜI, đối chiếu từng ý',
     badgeColor: 'amber',
     phrases: [
       'Maybe, BUT...',
@@ -336,7 +332,7 @@ export const P1_DRILLS: P1DrillItem[] = [
     id: 'p1-1',
     question: '1. What time will the team meeting actually start?',
     script:
-      'Hi everyone, just a quick update on today’s meeting. We originally booked the conference room for five thirty, and some people asked for seven thirty. However, the client finishes early, so we’ve moved it to six thirty instead. See you then!',
+      'Hi everyone, just a quick update on today’s meeting. We originally booked the conference room for five thirty, and some people asked for seven thirty. However, the client is only free after six, so we’ve moved it to six thirty instead. See you then!',
     options: ['5:30 PM', '6:30 PM', '7:30 PM'],
     correctIndex: 1,
     trapNote: 'Bẫy sửa giờ: 5:30 là lịch cũ (originally), 7:30 chỉ là đề xuất (asked for), chốt sau "so we’ve moved it to 6:30 instead".',
@@ -366,7 +362,7 @@ export const P1_DRILLS: P1DrillItem[] = [
     id: 'p1-4',
     question: '4. Where did the man leave his glasses?',
     script:
-      'I checked my desk at the office and even looked inside my jacket pocket twice. Then the café waiter called to say they found them sitting right next to my coffee cup on the table!',
+      'I lost my glasses this morning. I checked my desk at the office and even looked inside my jacket pocket twice. Then the café waiter called to say they found them sitting right next to my coffee cup on the table!',
     options: ['At the office', 'In his jacket pocket', 'At a café'],
     correctIndex: 2,
     trapNote: 'Bẫy địa điểm đã tìm nhưng không thấy: office & jacket pocket chỉ là nơi đã kiểm tra, đáp án nằm sau "Then the café waiter called".',
@@ -402,8 +398,8 @@ export interface P2DrillSet {
 export const P2_DRILL_SETS: P2DrillSet[] = [
   {
     id: 'q14-run',
-    topic: 'Q14 HOT T12/2026: The Place to Run (4 người – 6 ý)',
-    instruction: 'Đọc 6 địa điểm trước (20 giây), loại 2 ý thừa, rồi bấm nghe từng người tối đa 2 lần!',
+    topic: 'Q14: The Place to Run (4 người – 6 ý)',
+    instruction: 'Đọc cả 6 địa điểm trước (20 giây), rồi nghe từng người tối đa 2 lần. Nối đủ 4 người thì 2 ý còn lại là ý thừa.',
     options: [
       'Running along the seaside',
       'Running on the city street',
@@ -469,7 +465,7 @@ export interface P3DrillSet {
 export const P3_DRILL_SETS: P3DrillSet[] = [
   {
     id: 'q15-urban-farming',
-    topic: 'Q15 HOT T12/2026: Urban Farming (Nông nghiệp đô thị)',
+    topic: 'Q15: Urban Farming (Nông nghiệp đô thị)',
     context: 'Nghe hội thoại giữa Man (giọng trầm) & Woman (giọng cao). Ghi ngay người nói đầu tiên!',
     dialogue: [
       {
@@ -512,7 +508,7 @@ export const P3_DRILL_SETS: P3DrillSet[] = [
       },
       {
         id: 's3',
-        text: '3. High installation and maintenance costs are a major obstacle.',
+        text: '3. High setup costs are a major obstacle.',
         answer: 'Man',
         explanation: 'Man nêu chi phí quá đắt; Woman gạt nhẹ "Fair enough, though grants can easily cover it" → chỉ MAN.',
       },
@@ -548,7 +544,7 @@ export interface P4DrillItem {
 export const P4_DRILL_SETS: P4DrillItem[] = [
   {
     id: 'q16-break',
-    topic: 'Q16 HOT T12/2026: A Break from Studying (Tạm nghỉ học / Gap Year)',
+    topic: 'Q16: A Break from Studying (Tạm nghỉ học / Gap Year)',
     scriptFirstHalf:
       'When I finished high school at eighteen, almost everyone in my class rushed straight into university. My parents worried that taking a year off would make me lazy. To be honest, I simply didn’t feel mentally ready for higher education yet, and I had no clear idea which degree suited me.',
     scriptSecondHalf:
@@ -576,7 +572,7 @@ export const P4_DRILL_SETS: P4DrillItem[] = [
   },
   {
     id: 'q17-remote',
-    topic: 'Q17 HOT T12/2026: Working Remotely (Làm việc từ xa)',
+    topic: 'Q17: Working Remotely (Làm việc từ xa)',
     scriptFirstHalf:
       'Before my company switched to remote work, I imagined sleeping in late and finishing tasks effortlessly from my sofa. In reality, it turned out completely different from what I had expected. Without colleagues around, small technical problems took twice as long to solve, and the house felt unusually quiet.',
     scriptSecondHalf:

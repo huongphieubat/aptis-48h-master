@@ -23,6 +23,7 @@ import {
   P3_DRILL_SETS,
   P4_DRILL_SETS,
 } from '../data/listeningData'
+import { makeUtterance } from '../lib/speech'
 
 type SubTab = 'battery' | 'clusters' | 'unseen' | 'lab'
 
@@ -79,64 +80,26 @@ export const ListeningRescueView: React.FC = () => {
     setPlayingKey(null)
   }
 
-  const speakSingle = (key: string, text: string, pitch = 1.0, ignoreLimit = false) => {
-    if (!('speechSynthesis' in window)) {
-      alert('Trình duyệt của bạn không hỗ trợ đọc âm thanh Web Speech API.')
-      return
-    }
-    const used = playCounts[key] || 0
-    if (!ignoreLimit && used >= 2) return
-
-    window.speechSynthesis.cancel()
-    const utter = new SpeechSynthesisUtterance(text)
-    utter.lang = 'en-GB'
-    utter.rate = speechRate
-    utter.pitch = pitch
-    const voices = window.speechSynthesis.getVoices()
-    const enVoice =
-      voices.find((v) => v.lang.startsWith('en-GB')) ||
-      voices.find((v) => v.lang.startsWith('en-AU')) ||
-      voices.find((v) => v.lang.startsWith('en'))
-    if (enVoice) utter.voice = enVoice
-
-    utter.onstart = () => setPlayingKey(key)
-    utter.onend = () => setPlayingKey(null)
-    utter.onerror = () => setPlayingKey(null)
-
-    if (!ignoreLimit) {
-      setPlayCounts((prev) => ({ ...prev, [key]: used + 1 }))
-    }
-    window.speechSynthesis.speak(utter)
-  }
-
-  const speakDialogue = (key: string, lines: { speaker: 'Man' | 'Woman'; text: string }[]) => {
+  const speakLines = (key: string, lines: { who?: 'female' | 'male'; text: string }[], ignoreLimit = false) => {
     if (!('speechSynthesis' in window)) return
     const used = playCounts[key] || 0
-    if (used >= 2) return
-
+    if (!ignoreLimit && used >= 2) return
     window.speechSynthesis.cancel()
-    setPlayCounts((prev) => ({ ...prev, [key]: used + 1 }))
+    if (!ignoreLimit) setPlayCounts((prev) => ({ ...prev, [key]: used + 1 }))
     setPlayingKey(key)
-
-    const voices = window.speechSynthesis.getVoices().filter((v) => v.lang.startsWith('en'))
-    const femaleVoice =
-      voices.find((v) => /female|samantha|karen|victoria|google uk english female/i.test(v.name)) || voices[0]
-    const maleVoice =
-      voices.find((v) => /male|daniel|alex|google uk english male/i.test(v.name)) || voices[1] || voices[0]
-
     lines.forEach((line, idx) => {
-      const utter = new SpeechSynthesisUtterance(line.text)
-      utter.lang = 'en-GB'
-      utter.rate = speechRate
-      utter.pitch = line.speaker === 'Woman' ? 1.15 : 0.85
-      if (line.speaker === 'Woman' && femaleVoice) utter.voice = femaleVoice
-      if (line.speaker === 'Man' && maleVoice) utter.voice = maleVoice
+      const utter = makeUtterance(line.text, speechRate, line.who)
       if (idx === lines.length - 1) {
         utter.onend = () => setPlayingKey(null)
+        utter.onerror = () => setPlayingKey(null)
       }
       window.speechSynthesis.speak(utter)
     })
   }
+  const speakSingle = (key: string, text: string, who?: 'female' | 'male', ignoreLimit = false) =>
+    speakLines(key, [{ who, text }], ignoreLimit)
+  const speakDialogue = (key: string, lines: { speaker: 'Man' | 'Woman'; text: string }[]) =>
+    speakLines(key, lines.map((l) => ({ who: l.speaker === 'Man' ? 'male' : 'female', text: l.text })))
 
   const resetAllPlays = () => {
     stopAudio()
@@ -152,31 +115,29 @@ export const ListeningRescueView: React.FC = () => {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-2 max-w-3xl">
             <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-300">
-              <Headphones className="w-4 h-4" /> Hệ thống Cứu Cánh Listening Đặc Biệt
+              <Headphones className="w-4 h-4" /> Nghe
             </div>
             <h1 className="text-2xl font-extrabold">
-              Giải Bài Toán “Đuối Tập Trung Sau 5–10 Phút” & Đối Phó Mọi Đề Nghe
+              Cách làm bài Nghe và phòng luyện
             </h1>
-            <p className="text-sm text-slate-200 leading-relaxed">
-              Bí quyết cốt lõi của APTIS Listening: <strong>Bạn làm chủ nút Play (2 lần/câu)</strong> — audio KHÔNG chạy liên tục! Tận dụng quy tắc <strong>1 lượt nghe cho câu dễ</strong> + <strong>nghỉ Reset não 5 giây</strong> giữa 4 chặng, gom đề tủ T12/2026 vào 4 cụm logic và nắm bộ công cụ bắt bẫy cho đề lạ.
-            </p>
+            <p className="text-sm text-slate-200 leading-relaxed">Mỗi câu được nghe tối đa hai lượt và anh tự bấm nút nghe. Bài trong mục này do máy đọc bằng giọng Anh có sẵn trên trình duyệt.</p>
           </div>
           <button
             onClick={startBrainReset}
             className="shrink-0 inline-flex items-center gap-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 px-4 py-2.5 text-sm font-extrabold transition cursor-pointer"
           >
             <Wind className="w-4 h-4" />
-            {breatheSeconds > 0 ? `Hít sâu thả lỏng... ${breatheSeconds}s` : 'Reset não 5 giây'}
+            {breatheSeconds > 0 ? `Hít sâu thả lỏng... ${breatheSeconds}s` : 'Nghỉ 5 giây'}
           </button>
         </div>
 
         {/* Sub-navigation */}
         <div className="mt-5 flex flex-wrap gap-2">
           {[
-            { id: 'battery', label: '1. Chiến thuật Pin Não 40p', icon: BatteryCharging },
-            { id: 'clusters', label: '2. 4 Cụm Đề Tủ T12 + Flashcard', icon: Layers },
-            { id: 'unseen', label: '3. Đối Phó Đề Lạ (6 Bẫy + Tín Hiệu)', icon: ShieldAlert },
-            { id: 'lab', label: '4. Phòng Luyện Audio Micro-Sprint', icon: Volume2 },
+            { id: 'battery', label: '1. Cách chia 40 phút', icon: BatteryCharging },
+            { id: 'clusters', label: '2. Chủ đề và cách nói khác', icon: Layers },
+            { id: 'unseen', label: '3. Bẫy và tín hiệu', icon: ShieldAlert },
+            { id: 'lab', label: '4. Luyện nghe', icon: Volume2 },
           ].map((t) => {
             const Icon = t.icon
             return (
@@ -201,26 +162,26 @@ export const ListeningRescueView: React.FC = () => {
         <div className="space-y-5">
           <div className="rounded-2xl bg-amber-50 border border-amber-200 p-5">
             <h2 className="text-base font-extrabold text-amber-950 mb-2">
-              Tại sao bạn đuối sau 5–10 phút — và cách đảo ngược ngay lập tức?
+              Giữ sức trong 40 phút
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm text-amber-950/90">
               <div className="bg-white rounded-xl p-3.5 border border-amber-200/80">
-                <div className="font-bold text-rose-700 mb-1">❌ Sai lầm gây sập pin não</div>
-                Cố dịch 100% từng từ ở Q1–Q13 và câu nào cũng bấm nghe lại đủ 2 lần dù đã biết đáp án → mới phút thứ 12 não đã kiệt sức trước khi tới Q14–Q17!
+                <div className="font-bold text-rose-700 mb-1">Nên tránh</div>
+                Cố dịch 100% từng từ ở Q1–Q13 và câu nào cũng bấm nghe lại đủ 2 lần dù đã biết đáp án → dễ mệt trước khi tới Q14–Q17.
               </div>
               <div className="bg-white rounded-xl p-3.5 border border-amber-200/80">
-                <div className="font-bold text-emerald-700 mb-1">✅ Quy tắc 1 Lượt Play (Q1–Q13)</div>
-                Lượt 1 chỉ săn từ khóa câu hỏi + từ chuyển ý (<code>but / actually / instead</code>). Nếu chắc 90–100% → <strong>KHÔNG bấm lượt 2</strong>! Dồn toàn bộ lượt 2 cho Q14, Q15, Q16–17.
+                <div className="font-bold text-emerald-700 mb-1">Q1–Q13</div>
+                Lượt 1 chỉ săn từ khóa câu hỏi + từ chuyển ý (<code>but / actually / instead</code>). Câu nào đã chắc thì có thể bỏ lượt 2; còn nghi ngờ thì nghe lại.
               </div>
               <div className="bg-white rounded-xl p-3.5 border border-amber-200/80">
-                <div className="font-bold text-indigo-700 mb-1">✅ Chia 40 phút = 4 Micro-Sprint</div>
+                <div className="font-bold text-indigo-700 mb-1">Chia 40 phút thành 4 chặng</div>
                 Mỗi chặng chỉ tập trung cao độ đúng <strong>5–7 phút</strong>, sau đó dừng 5–10 giây nhắm mắt, thở ra chậm rồi mới bấm Play chặng tiếp theo.
               </div>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {BRAIN_BATTERY_PROTOCOL.map((step, i) => (
+            {BRAIN_BATTERY_PROTOCOL.map((step) => (
               <div
                 key={step.phase}
                 className="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs space-y-2"
@@ -229,15 +190,9 @@ export const ListeningRescueView: React.FC = () => {
                   <span className="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800">
                     {step.phase}
                   </span>
-                  <span className="text-xs font-mono font-bold text-emerald-700">{step.energy}</span>
                 </div>
                 <h3 className="text-base font-bold text-slate-900">{step.range}</h3>
                 <p className="text-sm text-slate-700 leading-relaxed">{step.strategy}</p>
-                {i === 2 && (
-                  <div className="text-xs font-semibold text-amber-800 bg-amber-50 px-3 py-1.5 rounded-lg">
-                    Mục tiêu điểm an toàn: Q1–13 (10–12/13) + Q14 (3–4/4) + Q15 (2–3/4) + Q16–17 (2–3/4) = 36–44/50 (chắc B2/C1!).
-                  </div>
-                )}
               </div>
             ))}
           </div>
@@ -283,7 +238,7 @@ export const ListeningRescueView: React.FC = () => {
                       </span>
                       {topic.hotDate && (
                         <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
-                          🔥 {topic.hotDate}
+                          {topic.hotDate}
                         </span>
                       )}
                     </div>
@@ -346,10 +301,10 @@ export const ListeningRescueView: React.FC = () => {
           <div className="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs space-y-4">
             <div>
               <h2 className="text-lg font-extrabold text-slate-900">
-                A. 6 Bẫy Kinh Điển Ở Part 1 (Q1–Q13) — Cứu Cánh Cho Đề Mới Toanh
+                A. 6 bẫy thường gặp ở Part 1 (Q1–Q13)
               </h2>
               <p className="text-xs text-slate-500">
-                13 câu đầu hay đổi đề nhất, nhưng 90% đều gài đúng 6 kiểu bẫy này. Nhận ra bẫy = chọn đúng ngay lượt 1!
+                13 câu đầu hay đổi đề nhất, nhưng thường gặp 6 kiểu bẫy này.
               </p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -371,7 +326,7 @@ export const ListeningRescueView: React.FC = () => {
           <div className="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs space-y-4">
             <div>
               <h2 className="text-lg font-extrabold text-slate-900">
-                B. Bảng Tín Hiệu Bắt Sống Q15 (Man / Woman / Both) Không Cần Hiểu Hết Bài
+                B. Tín hiệu đồng ý và phản đối ở Q15 (Man / Woman / Both)
               </h2>
               <p className="text-xs text-slate-500">
                 Giây đầu tiên ghi ngay <strong>M</strong> hoặc <strong>W</strong> ra giấy nháp cho người cất tiếng trước. Sau đó chỉ nghe xem người thứ hai phản ứng bằng cụm nào dưới đây:
@@ -409,7 +364,7 @@ export const ListeningRescueView: React.FC = () => {
                 C. Công thức 3 Bước Cho Q14 Đề Lạ (4 người – 6 ý)
               </h3>
               <ol className="list-decimal list-inside space-y-1.5 text-sm text-slate-700">
-                <li><strong>20 giây trước khi bấm Play:</strong> đọc 6 ý, gạch ngay 2 ý nghe lệch tông hoặc quá vô lý → còn 4 ý.</li>
+                <li><strong>20 giây trước khi bấm Play:</strong> đọc cả 6 ý và giữ nguyên cả 6. Chỉ loại ý sau khi đã nghe.</li>
                 <li><strong>Tự dịch nhanh 1 từ đồng nghĩa</strong> cho mỗi ý (vd: <em>saves money → cheaper / empty my wallet</em>).</li>
                 <li><strong>Chờ từ bẻ lái:</strong> luôn nghe qua chữ <code>but / instead / actually / to be honest</code> rồi mới chốt.</li>
               </ol>
@@ -419,8 +374,8 @@ export const ListeningRescueView: React.FC = () => {
                 D. Quy Tắc “Cắt Đôi Độc Thoại” Cho Q16–17 Đề Lạ
               </h3>
               <ol className="list-decimal list-inside space-y-1.5 text-sm text-slate-700">
-                <li><strong>Nửa đầu bài (20–25s đầu):</strong> luôn trả lời Câu 1 (lý do, sự việc, điểm bất ngờ).</li>
-                <li><strong>Nửa sau bài (sau Overall / Personally / In general / However):</strong> luôn trả lời Câu 2 (thái độ, kết luận, lời khuyên).</li>
+                <li><strong>Nửa đầu bài (20–25s đầu):</strong> thường trả lời Câu 1 (lý do, sự việc, điểm bất ngờ).</li>
+                <li><strong>Nửa sau bài (sau Overall / Personally / In general / However):</strong> thường trả lời Câu 2 (thái độ, kết luận, lời khuyên).</li>
                 <li><strong>Loại bẫy lặp chữ:</strong> đáp án nào nhại y nguyên 1 từ khóa trong bài nhưng sai thái độ (khen ↔ chê) thì 80% là bẫy!</li>
               </ol>
             </div>
@@ -500,7 +455,7 @@ export const ListeningRescueView: React.FC = () => {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h3 className="font-bold text-slate-900 text-sm sm:text-base">{item.question}</h3>
                       <button
-                        onClick={() => speakSingle(item.id, item.script)}
+                        onClick={() => speakSingle(item.id, item.script, item.id === 'p1-4' ? 'male' : 'female')}
                         disabled={plays >= 2}
                         className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
                           plays >= 2
@@ -594,7 +549,7 @@ export const ListeningRescueView: React.FC = () => {
                         <span className="font-bold text-slate-900 text-sm">{sp.label}</span>
                         <button
                           onClick={() =>
-                            speakSingle(key, sp.script, sp.voiceHint === 'female' ? 1.12 : 0.88)
+                            speakSingle(key, sp.script, sp.voiceHint)
                           }
                           disabled={plays >= 2}
                           className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
@@ -760,7 +715,7 @@ export const ListeningRescueView: React.FC = () => {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h3 className="text-base font-extrabold text-slate-900">{mono.topic}</h3>
                       <button
-                        onClick={() => speakSingle(mono.id, fullText)}
+                        onClick={() => speakSingle(mono.id, fullText, mono.id === 'q16-break' ? 'male' : 'female')}
                         disabled={plays >= 2}
                         className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer ${
                           plays >= 2 ? 'bg-slate-200 text-slate-400' : 'bg-indigo-600 hover:bg-indigo-700 text-white'
