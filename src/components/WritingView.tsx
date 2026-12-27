@@ -65,12 +65,12 @@ export const WritingView: React.FC<WritingViewProps> = ({ profile }) => {
   }
 
   const masterInformalFormula = fillProfile(
-    `Hi {{friendName}},\nHow’s it going? Have you seen the email from our [[T:Tên CLB]] about [[C:Tóm tắt tin]]? Honestly, I’m [[E:over the moon / really worried]]! I’m planning to email the manager suggesting [[V:Giải pháp 1 (V-ing)]] and [[V:Giải pháp 2 (V-ing)]]. What do you think?\nHugs,\n{{name}}`,
+    `Hi {{friendName}},\nHave you seen the news from our [[T:Tên CLB]] about [[C:Tóm tắt tin]]? I’m [[E:over the moon / really worried]]! I’ll email the manager about [[V:Giải pháp 1 (V-ing)]] and [[V:Giải pháp 2 (V-ing)]]. What do you think?\nBest,\n{{name}}`,
     profile
   )
 
   const masterFormalFormula = fillProfile(
-    `Dear Sir/Madam,\n\nMy name is {{fullName}}, and I have been an active member of the [[T:Tên CLB]] for five months. I am writing in response to your recent announcement regarding [[C:Tóm tắt tình huống]].\n\nFrankly, I am [[E:absolutely delighted / deeply concerned]] about this matter. From my perspective, we should consider [[V:Giải pháp 1 (V-ing)]], as [[B:Lý do 1]].\n\nIn addition, it would be advisable to [[V:Giải pháp 2 (V1)]]. Not only would this [[B:Lợi ích 1 (V1)]], but it would also [[B:Lợi ích 2 (V1)]].\n\nI trust these recommendations will prove constructive. I look forward to hearing from you.\n\nSincerely,\n{{fullName}}`,
+    `Dear Sir/Madam,\n\nMy name is {{fullName}}, and I have been an active member of the [[T:Tên CLB]] for five months. I am writing in reply to your recent update about [[C:Tóm tắt tình huống]].\n\nIn fact, I am [[E:truly pleased / deeply worried]] about this matter. In my view, we should try [[V:Giải pháp 1 (V-ing)]], as [[B:Lý do 1]].\n\nIn addition, it would be wise to [[V:Giải pháp 2 (V1)]]. Not only would this [[B:Lợi ích 1 (V1)]], but it would also [[B:Lợi ích 2 (V1)]].\n\nI hope these ideas will be helpful. I look forward to hearing from you.\n\nBest regards,\n{{fullName}}`,
     profile
   )
 
@@ -341,7 +341,7 @@ export const WritingView: React.FC<WritingViewProps> = ({ profile }) => {
                 const k1 = `${club.id}-e1`
                 const sample1 = fillProfile(club.email1Template, profile)
                 const frame1 = fillProfile(
-                  `Hi {{friendName}},\nHow’s it going? Have you seen the email from our [T] about [C]? Honestly, I’m ${scenario.feelingInformal}! I’m planning to email the manager suggesting [V1] and [V2]. What do you think?\nHugs,\n{{name}}`,
+                  `Hi {{friendName}},\nHave you seen the news from our [T] about [C]? I’m ${scenario.feelingInformal}! I’ll email the manager about [V1] and [V2]. What do you think?\nBest,\n{{name}}`,
                   profile
                 )
                 return (
@@ -394,7 +394,7 @@ export const WritingView: React.FC<WritingViewProps> = ({ profile }) => {
                 const k2 = `${club.id}-e2`
                 const sample2 = fillProfile(club.email2Template, profile)
                 const frame2 = fillProfile(
-                  `Dear Sir/Madam,\n\nMy name is {{fullName}}, and I have been an active member of the [T] for five months. I am writing in response to your recent announcement regarding [C].\n\nFrankly, I am ${scenario.feelingFormal} about this matter. From my perspective, we should consider [V1: V-ing], as [B1].\n\nIn addition, it would be advisable to [V2: V1]. Not only would this [B2], but it would also [B3].\n\nI trust these recommendations will prove constructive. I look forward to hearing from you.\n\nSincerely,\n{{fullName}}`,
+                  `Dear Sir/Madam,\n\nMy name is {{fullName}}, and I have been an active member of the [T] for five months. I am writing in reply to your recent update about [C].\n\nIn fact, I am ${scenario.feelingFormal} about this matter. In my view, we should try [V1: V-ing], as [B1].\n\nIn addition, it would be wise to [V2: V1]. Not only would this [B2], but it would also [B3].\n\nI hope these ideas will be helpful. I look forward to hearing from you.\n\nBest regards,\n{{fullName}}`,
                   profile
                 )
                 return (

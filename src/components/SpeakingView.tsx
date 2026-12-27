@@ -53,7 +53,7 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
   const [section, setSection] = useState<'rules' | 'p1' | 'pics' | 'p4'>('pics')
   const [p1Mode, setP1Mode] = useState<'cards' | 'matrix'>('cards')
   const [p1Filter, setP1Filter] = useState<'ALL' | 'HOT' | P1ClusterId>('ALL')
-  const [p1Opener, setP1Opener] = useState<'When it comes to' | 'Speaking of' | 'Honestly, regarding'>('When it comes to')
+  const [p1Opener, setP1Opener] = useState<'When it comes to' | 'Speaking of' | 'As for'>('When it comes to')
   const [showCodeBadges, setShowCodeBadges] = useState(true)
 
   // Full Part 2 & Part 3 Picture Studio state
@@ -306,7 +306,7 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="text-[11px] text-slate-300">Đổi đầu câu trong 1 ca thi:</span>
-                {(['When it comes to', 'Speaking of', 'Honestly, regarding'] as const).map((op, i) => (
+                {(['When it comes to', 'Speaking of', 'As for'] as const).map((op, i) => (
                   <button
                     key={op}
                     onClick={() => setP1Opener(op)}
@@ -322,7 +322,7 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
 
             <div className="rounded-xl bg-white/5 border border-white/10 p-3.5 text-xs sm:text-sm leading-relaxed">
               <FormulaRenderer
-                text={`${p1Opener} [[T:Từ khóa đề (N / V-ing)]], / I would say that [[C:Adj B2 + Chủ ngữ chứa T + is/was + Bổ ngữ B2]], / which is something I genuinely value in my daily life. // Even though I have a pretty hectic schedule as ${profile.job} in ${profile.city}, / I always make time to [[V:V1 hành động chung của cụm]]. // What I appreciate most about it is that / it not only helps me unwind and recharge my batteries, / but also [[B:V-s/es lợi ích chung của cụm]].`}
+                text={`${p1Opener} [[T:Từ khóa đề (N / V-ing)]], / I would say that [[C:Adj B2 + Chủ ngữ chứa T + is/was + Bổ ngữ B2]], / which is something I truly value in daily life. // Even though I have a busy schedule as ${profile.job} in ${profile.city}, / I always make time to [[V:V1 hành động chung của cụm]]. // What I love most about it is that / it not only helps me wind down and clear my head, / but also [[B:V-s/es lợi ích chung của cụm]].`}
                 dark
                 showCodeBadges={showCodeBadges}
               />
