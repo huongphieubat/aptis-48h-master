@@ -14,13 +14,13 @@ export const GrammarVocabView: React.FC = () => {
       <section className="rounded-2xl bg-gradient-to-r from-violet-950 via-slate-900 to-indigo-950 p-6 text-white shadow-md">
         <div className="space-y-1.5 max-w-3xl">
           <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-violet-300">
-            <Zap className="w-4 h-4" /> Trích gọn từ ON NGU PHAP TONG HOP.docx (Edulife)
+            <Zap className="w-4 h-4" /> Ngữ pháp và Từ vựng
           </div>
           <h1 className="text-2xl font-extrabold">
-            Grammar & Vocabulary Cấp Tốc (25 Phút · 50 Câu) — Vũ Khí Kéo Biên B1→B2→C1
+            9 chủ điểm và 15 câu luyện nhanh
           </h1>
           <p className="text-sm text-slate-200">
-            Chỉ cần nắm chắc <strong>9 chuyên đề cốt lõi</strong> bên dưới là bạn vừa làm gọn 50 câu G&V, vừa tránh sạch lỗi ngữ pháp khi viết Email Writing & nói Speaking!
+            Phần thi thật có 50 câu trong 25 phút. Điểm phần này được dùng khi một kỹ năng khác nằm sát ngưỡng giữa hai bậc.
           </p>
         </div>
       </section>
