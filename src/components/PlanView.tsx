@@ -34,8 +34,8 @@ export const PlanView: React.FC<PlanViewProps> = ({
   const doneCount = allTasks.filter((t) => completedTasks[t.id]).length
   const pct = Math.round((doneCount / allTasks.length) * 100)
 
-  const day1Sessions = STUDY_PLAN_48H.filter((s) => s.day.startsWith('Ngày 1'))
-  const day2Sessions = STUDY_PLAN_48H.filter((s) => s.day.startsWith('Ngày 2'))
+  const day1Sessions = STUDY_PLAN_48H.filter((s) => s.day.startsWith('Chặng 1–2'))
+  const day2Sessions = STUDY_PLAN_48H.filter((s) => s.day.startsWith('Chặng 3–5'))
 
   return (
     <div className="space-y-8">
@@ -202,8 +202,8 @@ export const PlanView: React.FC<PlanViewProps> = ({
         </div>
 
         {[
-          { label: 'NGÀY 1 · THỨ BẢY 26/12/2026 — Khóa Vũ Trụ Chuyện + Cứu Cánh Listening + Writing', sessions: day1Sessions, accent: 'indigo' },
-          { label: 'NGÀY 2 · CHỦ NHẬT 27/12/2026 — Thực Chiến Speaking Timer + Reading Xáo Trộn + Chống Đề Lạ', sessions: day2Sessions, accent: 'emerald' },
+          { label: 'CHẶNG 1–2 (NHỊP 25–5) — Khóa 7 Ký Hiệu [T][C][V][B][E][W][D] & Trọn Bộ Speaking B2+', sessions: day1Sessions, accent: 'indigo' },
+          { label: 'CHẶNG 3–5 (NHỊP 25–5) — Cứu Cánh Listening Pin Não, Writing, Reading & Khóa Trí Nhớ Trước Khi Ngủ', sessions: day2Sessions, accent: 'emerald' },
         ].map((group) => (
           <div key={group.label} className="space-y-3">
             <div
