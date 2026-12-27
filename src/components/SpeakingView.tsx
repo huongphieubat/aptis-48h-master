@@ -14,15 +14,19 @@ import {
   LayoutGrid,
   Flame,
   Award,
+  Layers,
 } from 'lucide-react'
 import {
   SPEAKING_MASTER_SKELETONS,
   SPEAKING_RESCUE_PHRASES,
+  P1_SUPER_CLUSTERS,
   SPEAKING_P1_ALL_22,
   SPEAKING_PICTURE_DRILLS,
+  P4_SUPER_PACKS,
   SPEAKING_P4_TOPICS,
   buildP1Template,
   buildP4Template,
+  type P1ClusterId,
 } from '../data/speakingData'
 import { fillProfile, type UserProfile } from '../types'
 
@@ -69,7 +73,7 @@ function FormulaText({ text, dark = false }: { text: string; dark?: boolean }) {
 export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
   const [section, setSection] = useState<'rules' | 'p1' | 'pics' | 'p4'>('p1')
   const [p1Mode, setP1Mode] = useState<'cards' | 'matrix'>('cards')
-  const [p1HotOnly, setP1HotOnly] = useState(false)
+  const [p1Filter, setP1Filter] = useState<'ALL' | 'HOT' | P1ClusterId>('ALL')
   const [p1Opener, setP1Opener] = useState<'When it comes to' | 'Speaking of' | 'Honestly, regarding'>('When it comes to')
 
   const [selectedPicId, setSelectedPicId] = useState(SPEAKING_PICTURE_DRILLS[0].id)
@@ -118,7 +122,16 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
 
   const activePic = SPEAKING_PICTURE_DRILLS.find((p) => p.id === selectedPicId)!
   const activeP4 = SPEAKING_P4_TOPICS.find((t) => t.id === selectedP4Id)!
-  const visibleP1 = p1HotOnly ? SPEAKING_P1_ALL_22.filter((i) => i.hotDec2026) : SPEAKING_P1_ALL_22
+
+  const visibleP1 = SPEAKING_P1_ALL_22.filter((item) => {
+    if (p1Filter === 'ALL') return true
+    if (p1Filter === 'HOT') return !!item.hotDec2026
+    return item.clusterId === p1Filter
+  })
+
+  const clustersToDisplay = P1_SUPER_CLUSTERS.filter((cl) =>
+    visibleP1.some((item) => item.clusterId === cl.id)
+  )
 
   const progressPct = Math.round((secondsLeft / timerPreset) * 100)
 
@@ -129,13 +142,13 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1.5 max-w-2xl">
             <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-300">
-              <Award className="w-4 h-4" /> Hệ Công Thức Toán Học Chuẩn B2+ · Hồ sơ {profile.name}
+              <Award className="w-4 h-4" /> Hệ Siêu Cụm B2+ Tối Giản Biến Thiên · Hồ sơ {profile.name}
             </div>
             <h1 className="text-2xl font-extrabold">
-              Speaking Part 1–4: Học 1 Khung Xương Cố Định (75%) — Chỉ Thay Biến Số (25%)
+              Speaking Part 1–4: Các Đề Gần Nhau Dùng CHUNG 1 Bộ Từ Vựng B2+
             </h1>
             <p className="text-sm text-indigo-100/90 leading-relaxed">
-              Ngữ pháp B2+ (<em>mệnh đề quan hệ, Even though, câu chẻ What I appreciate most..., not only... but also...</em>) đã được <strong>cài cứng sẵn vào khung cố định</strong>. Phần tô màu vàng là biến số duy nhất thay theo đề!
+              <strong>22 đề Part 1 → nén còn 5 Siêu Cụm</strong> · <strong>8 tranh Part 2–3 → nén còn 3 Cụm</strong> · <strong>10 nhóm Part 4 → nén còn đúng 2 Siêu Gói</strong>. Trong cùng 1 cụm, 85–90% câu chữ và từ vựng B2 giữ Y CHANG — chỉ đổi vài từ khóa theo đề!
             </p>
           </div>
 
@@ -196,9 +209,9 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
           <div className="flex flex-wrap gap-2">
             {[
               { id: 'rules', label: '1. 4 Công Thức Xương B2+' },
-              { id: 'p1', label: '2. Part 1 (Đủ 22 Chủ Đề · 1 Công Thức)' },
-              { id: 'pics', label: '3. Part 2 & 3 Tranh HOT T12 (45s)' },
-              { id: 'p4', label: '4. Part 4 (10 Đề · 1 Công Thức 120s)' },
+              { id: 'p1', label: '2. Part 1 (22 đề → 5 Siêu Cụm)' },
+              { id: 'pics', label: '3. Part 2 & 3 (8 Tranh → 3 Cụm)' },
+              { id: 'p4', label: '4. Part 4 (10 Đề → 2 Siêu Gói)' },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -273,7 +286,7 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
         </div>
       )}
 
-      {/* SECTION 2: PART 1 — ALL 22 TOPICS ON ONE SINGLE B2+ FORMULA */}
+      {/* SECTION 2: PART 1 — 22 TOPICS COMPRESSED INTO 5 SUPER-CLUSTERS */}
       {section === 'p1' && (
         <div className="space-y-5">
           {/* Pinned Master Equation Box */}
@@ -282,11 +295,11 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
               <div className="flex items-center gap-2">
                 <Mic className="w-4 h-4 text-amber-300" />
                 <span className="text-xs font-extrabold uppercase tracking-wider text-amber-300">
-                  CÔNG THỨC TOÁN HỌC B2+ DUY NHẤT CHO CẢ 22 CHỦ ĐỀ PART 1 (~28 GIÂY)
+                  1 CÔNG THỨC B2+ DUY NHẤT · 22 ĐỀ NÉN CÒN 5 SIÊU CỤM CHUNG TỪ VỰNG
                 </span>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="text-[11px] text-slate-300">Đầu câu (đổi giữa 3 câu thi):</span>
+                <span className="text-[11px] text-slate-300">Đổi đầu câu trong 1 ca thi:</span>
                 {(['When it comes to', 'Speaking of', 'Honestly, regarding'] as const).map((op, i) => (
                   <button
                     key={op}
@@ -303,29 +316,41 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
 
             <div className="rounded-xl bg-white/5 border border-white/10 p-3.5 text-xs sm:text-sm leading-relaxed">
               <FormulaText
-                text={`${p1Opener} [[A: CHỦ ĐỀ]], / I would say that [[B: CHỐT CHÍNH]], / which is something I genuinely value in my daily life. // Even though I have a pretty hectic schedule as ${profile.job} in ${profile.city}, / I always make time to [[C: HÀNH ĐỘNG ĐỜI THẬT]]. // What I appreciate most about it is that / it not only helps me unwind and recharge my batteries, / but also [[D: LỢI ÍCH B2]].`}
+                text={`${p1Opener} [[A: TỪ KHÓA ĐỀ]], / I would say that [[B: Ý CHỐT CỤM]], / which is something I genuinely value in my daily life. // Even though I have a pretty hectic schedule as ${profile.job} in ${profile.city}, / I always make time to [[C: HÀNH ĐỘNG CHUNG CỦA CỤM]]. // What I appreciate most about it is that / it not only helps me unwind and recharge my batteries, / but also [[D: LỢI ÍCH CHUNG CỦA CỤM]].`}
                 dark
               />
             </div>
 
+            {/* Filter by Super-Cluster or HOT */}
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <button
-                  onClick={() => setP1HotOnly(false)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
-                    !p1HotOnly ? 'bg-indigo-500 text-white' : 'bg-white/10 text-slate-200 hover:bg-white/20'
+                  onClick={() => setP1Filter('ALL')}
+                  className={`px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
+                    p1Filter === 'ALL' ? 'bg-indigo-500 text-white' : 'bg-white/10 text-slate-200 hover:bg-white/20'
                   }`}
                 >
-                  Đủ trọn bộ 22 chủ đề
+                  Cả 5 Cụm (22 đề)
                 </button>
                 <button
-                  onClick={() => setP1HotOnly(true)}
-                  className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
-                    p1HotOnly ? 'bg-amber-400 text-slate-950' : 'bg-white/10 text-slate-200 hover:bg-white/20'
+                  onClick={() => setP1Filter('HOT')}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
+                    p1Filter === 'HOT' ? 'bg-amber-400 text-slate-950' : 'bg-white/10 text-slate-200 hover:bg-white/20'
                   }`}
                 >
-                  <Flame className="w-3.5 h-3.5" /> Focus 9 Đề HOT T12/2026
+                  <Flame className="w-3.5 h-3.5" /> 9 Đề HOT T12
                 </button>
+                {P1_SUPER_CLUSTERS.map((cl) => (
+                  <button
+                    key={cl.id}
+                    onClick={() => setP1Filter(cl.id)}
+                    className={`px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
+                      p1Filter === cl.id ? 'bg-emerald-400 text-slate-950' : 'bg-white/10 text-slate-200 hover:bg-white/20'
+                    }`}
+                  >
+                    {cl.badge.split(' ')[0]} {cl.id.slice(1)} ({SPEAKING_P1_ALL_22.filter((x) => x.clusterId === cl.id).length})
+                  </button>
+                ))}
               </div>
 
               <div className="flex items-center gap-1.5">
@@ -335,7 +360,7 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
                     p1Mode === 'cards' ? 'bg-white text-slate-950' : 'bg-white/10 text-slate-200 hover:bg-white/20'
                   }`}
                 >
-                  <LayoutGrid className="w-3.5 h-3.5" /> Thẻ đầy đủ (tô biến số)
+                  <LayoutGrid className="w-3.5 h-3.5" /> Gom theo Siêu Cụm
                 </button>
                 <button
                   onClick={() => setP1Mode('matrix')}
@@ -343,24 +368,24 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
                     p1Mode === 'matrix' ? 'bg-white text-slate-950' : 'bg-white/10 text-slate-200 hover:bg-white/20'
                   }`}
                 >
-                  <Table2 className="w-3.5 h-3.5" /> Bảng Ma Trận 4 Biến Số
+                  <Table2 className="w-3.5 h-3.5" /> Bảng Ma Trận
                 </button>
               </div>
             </div>
           </div>
 
-          {/* MODE 1: MATRIX TABLE (ULTRA-FAST MEMORIZATION OF ONLY THE 4 SLOTS) */}
+          {/* MODE 1: MATRIX TABLE */}
           {p1Mode === 'matrix' ? (
             <div className="rounded-2xl bg-white border border-slate-200 shadow-xs overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
                     <tr className="bg-slate-100 border-b border-slate-200 text-slate-700">
-                      <th className="p-3 font-extrabold">Chủ đề ({visibleP1.length})</th>
-                      <th className="p-3 font-extrabold text-amber-900">[A] Chủ đề</th>
+                      <th className="p-3 font-extrabold">Siêu Cụm & Chủ đề ({visibleP1.length})</th>
+                      <th className="p-3 font-extrabold text-amber-900">[A] Đề</th>
                       <th className="p-3 font-extrabold text-amber-900">[B] Chốt chính</th>
-                      <th className="p-3 font-extrabold text-amber-900">[C] Hành động thật</th>
-                      <th className="p-3 font-extrabold text-amber-900">[D] Lợi ích B2</th>
+                      <th className="p-3 font-extrabold text-emerald-800">[C] Hành động (Chung cụm!)</th>
+                      <th className="p-3 font-extrabold text-indigo-800">[D] Lợi ích (Chung cụm!)</th>
                       <th className="p-3 font-extrabold text-center">Loa</th>
                     </tr>
                   </thead>
@@ -370,17 +395,20 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
                       return (
                         <tr key={item.id} className="hover:bg-amber-50/40 align-top">
                           <td className="p-3 font-bold text-slate-900 min-w-[160px]">
-                            <div>{item.topicVi}</div>
+                            <span className="inline-block text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 mr-1">
+                              Cụm {item.clusterId.slice(1)}
+                            </span>
                             {item.hotDec2026 && (
-                              <span className="inline-block mt-1 text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">
-                                🔥 HOT T12
+                              <span className="inline-block text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">
+                                🔥 HOT
                               </span>
                             )}
+                            <div className="mt-1">{item.topicVi}</div>
                           </td>
                           <td className="p-3 font-mono text-amber-950">{fillProfile(item.slotA, profile)}</td>
                           <td className="p-3 text-slate-800">{fillProfile(item.slotB, profile)}</td>
-                          <td className="p-3 text-slate-800">{fillProfile(item.slotC, profile)}</td>
-                          <td className="p-3 text-slate-800">{fillProfile(item.slotD, profile)}</td>
+                          <td className="p-3 text-emerald-950 bg-emerald-50/30">{fillProfile(item.slotC, profile)}</td>
+                          <td className="p-3 text-indigo-950 bg-indigo-50/30">{fillProfile(item.slotD, profile)}</td>
                           <td className="p-3 text-center">
                             <button
                               onClick={() => speakSample(fullTpl)}
@@ -398,55 +426,86 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
               </div>
             </div>
           ) : (
-            /* MODE 2: FULL CARDS WITH HIGHLIGHTED VARIABLE SLOTS */
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {visibleP1.map((item) => {
-                const tpl = fillProfile(buildP1Template(item, p1Opener), profile)
+            /* MODE 2: GROUPED BY 5 SUPER-CLUSTERS WITH SHARED CORE VOCAB BANNER */
+            <div className="space-y-6">
+              {clustersToDisplay.map((cluster) => {
+                const items = visibleP1.filter((i) => i.clusterId === cluster.id)
                 return (
-                  <div
-                    key={item.id}
-                    className={`rounded-2xl bg-white border p-5 shadow-xs space-y-2.5 ${
-                      item.hotDec2026 ? 'border-amber-300 ring-1 ring-amber-100' : 'border-slate-200'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">
-                            {item.group}
+                  <div key={cluster.id} className="space-y-3">
+                    {/* Shared Vocab Core Banner for this Super-Cluster */}
+                    <div className="rounded-2xl bg-emerald-50/80 border border-emerald-200 p-4 space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <span className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">
+                            {cluster.badge}
                           </span>
-                          {item.hotDec2026 && (
-                            <span className="text-[10px] font-extrabold px-2 py-0.5 rounded bg-amber-100 text-amber-800">
-                              🔥 HOT T12
-                            </span>
-                          )}
-                          {item.isPast && (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">
-                              Thì Quá khứ
-                            </span>
-                          )}
+                          <h2 className="text-base font-extrabold text-emerald-950">{cluster.title}</h2>
                         </div>
-                        <h3 className="text-sm sm:text-base font-extrabold text-slate-900">{item.topicVi}</h3>
-                        <p className="text-[11px] text-slate-500">{item.examQuestions}</p>
+                        <span className="text-[11px] font-semibold text-emerald-800">
+                          Ô [C] & [D] dùng CHUNG Y HỆT cho cả {items.length} đề!
+                        </span>
                       </div>
-                      <button
-                        onClick={() => speakSample(tpl)}
-                        className="shrink-0 p-2 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 cursor-pointer"
-                        title="Nghe phát âm mẫu B2+"
-                      >
-                        <Volume2 className="w-4 h-4" />
-                      </button>
+                      <div className="flex flex-wrap gap-1.5">
+                        {cluster.sharedVocabPack.map((phrase) => (
+                          <span
+                            key={phrase}
+                            className="text-xs font-mono bg-white border border-emerald-200 text-emerald-950 px-2.5 py-1 rounded-lg"
+                          >
+                            ★ {fillProfile(phrase, profile)}
+                          </span>
+                        ))}
+                      </div>
                     </div>
 
-                    {hideSamples ? (
-                      <div className="rounded-xl bg-slate-100 p-4 text-xs text-slate-500 italic text-center">
-                        Đang ẩn bài mẫu — Nhớ 4 biến số [A, B, C, D], bấm Timer 30s và đọc vào khung!
-                      </div>
-                    ) : (
-                      <p className="text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50/80 rounded-xl p-3.5 border border-slate-200/70">
-                        <FormulaText text={tpl} />
-                      </p>
-                    )}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {items.map((item) => {
+                        const tpl = fillProfile(buildP1Template(item, p1Opener), profile)
+                        return (
+                          <div
+                            key={item.id}
+                            className={`rounded-2xl bg-white border p-5 shadow-xs space-y-2.5 ${
+                              item.hotDec2026 ? 'border-amber-300 ring-1 ring-amber-100' : 'border-slate-200'
+                            }`}
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <div>
+                                <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
+                                  {item.hotDec2026 && (
+                                    <span className="text-[10px] font-extrabold px-2 py-0.5 rounded bg-amber-100 text-amber-800">
+                                      🔥 HOT T12
+                                    </span>
+                                  )}
+                                  {item.isPast && (
+                                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">
+                                      Thì Quá khứ
+                                    </span>
+                                  )}
+                                </div>
+                                <h3 className="text-sm sm:text-base font-extrabold text-slate-900">{item.topicVi}</h3>
+                                <p className="text-[11px] text-slate-500">{item.examQuestions}</p>
+                              </div>
+                              <button
+                                onClick={() => speakSample(tpl)}
+                                className="shrink-0 p-2 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 cursor-pointer"
+                                title="Nghe phát âm mẫu B2+"
+                              >
+                                <Volume2 className="w-4 h-4" />
+                              </button>
+                            </div>
+
+                            {hideSamples ? (
+                              <div className="rounded-xl bg-slate-100 p-4 text-xs text-slate-500 italic text-center">
+                                Đang ẩn bài mẫu — Dùng bộ từ vựng lõi của {cluster.badge} phía trên và bấm Timer 30s!
+                              </div>
+                            ) : (
+                              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50/80 rounded-xl p-3.5 border border-slate-200/70">
+                                <FormulaText text={tpl} />
+                              </p>
+                            )}
+                          </div>
+                        )
+                      })}
+                    </div>
                   </div>
                 )
               })}
@@ -455,12 +514,12 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
         </div>
       )}
 
-      {/* SECTION 3: PART 2 & 3 PICTURES */}
+      {/* SECTION 3: PART 2 & 3 PICTURES (3 SHARED-VOCAB CLUSTERS) */}
       {section === 'pics' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div className="lg:col-span-4 space-y-2">
             <div className="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">
-              8 Đề Tranh HOT Tháng 12/2026 (Phần tô vàng là biến số đổi theo ảnh!)
+              8 Đề Tranh HOT T12 → Gom thành 3 Cụm Từ Vựng B2 Chung
             </div>
             {SPEAKING_PICTURE_DRILLS.map((pic) => (
               <button
@@ -472,13 +531,13 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
                     : 'bg-white text-slate-800 border-slate-200 hover:border-indigo-300'
                 }`}
               >
-                <div className="flex items-center justify-between gap-2 mb-1">
+                <div className="flex flex-wrap items-center justify-between gap-1 mb-1">
                   <span
                     className={`text-[10px] font-extrabold px-2 py-0.5 rounded-md ${
-                      selectedPicId === pic.id ? 'bg-white/20 text-white' : 'bg-indigo-50 text-indigo-700'
+                      selectedPicId === pic.id ? 'bg-white/20 text-white' : 'bg-emerald-50 text-emerald-800'
                     }`}
                   >
-                    {pic.part}
+                    {pic.part} · {pic.clusterTag}
                   </span>
                   <span
                     className={`text-[10px] font-bold ${selectedPicId === pic.id ? 'text-amber-300' : 'text-amber-600'}`}
@@ -492,10 +551,13 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
           </div>
 
           <div className="lg:col-span-8 rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
-            <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <ImageIcon className="w-5 h-5 text-indigo-600" />
-                <h2 className="text-lg font-extrabold text-slate-900">{activePic.title}</h2>
+                <div>
+                  <h2 className="text-lg font-extrabold text-slate-900">{activePic.title}</h2>
+                  <span className="text-xs font-semibold text-emerald-700">{activePic.clusterTag}</span>
+                </div>
               </div>
               <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">
                 {activePic.part} · 45s/câu · Chuẩn B2+
@@ -503,9 +565,9 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
             </div>
 
             {[
-              { label: 'Q1 (1 Khung B2+ cố định — chỉ thay biến số nhìn thấy trong tranh)', prompt: activePic.q1Prompt, tpl: activePic.q1Template },
-              { label: 'Q2 (1 Khung B2+ cố định — kéo về Vũ trụ chuyện của bạn)', prompt: activePic.q2Prompt, tpl: activePic.q2Template },
-              { label: 'Q3 (Khung B2+ dùng chung cho cả Part 2 & Part 3!)', prompt: activePic.q3Prompt, tpl: activePic.q3Template },
+              { label: 'Q1 (Khung B2+ cố định — chỉ thay biến số nhìn thấy trong tranh)', prompt: activePic.q1Prompt, tpl: activePic.q1Template },
+              { label: 'Q2 (Khung B2+ cố định — dùng chung bộ từ Cụm Gia đình / Vũng Tàu / Công viên)', prompt: activePic.q2Prompt, tpl: activePic.q2Template },
+              { label: 'Q3 (Khung B2+ & bộ lợi ích dùng CHUNG Y HỆT giữa các đề cùng cụm!)', prompt: activePic.q3Prompt, tpl: activePic.q3Template },
             ].map((q) => {
               const filled = fillProfile(q.tpl, profile)
               return (
@@ -538,88 +600,116 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
         </div>
       )}
 
-      {/* SECTION 4: PART 4 — ONE 120s B2-C1 FORMULA FOR ALL 10 GROUPS (29 PROMPTS) */}
+      {/* SECTION 4: PART 4 — 2 SUPER-PACKS COVERING ALL 10 GROUPS (29 PROMPTS) */}
       {section === 'p4' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-4 space-y-2">
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">
-              10 Nhóm Đề Part 4 (1 Khung Cố Định 75% · Chữ vàng = Biến số)
-            </div>
-            {SPEAKING_P4_TOPICS.map((t) => (
-              <button
-                key={t.id}
-                onClick={() => setSelectedP4Id(t.id)}
-                className={`w-full text-left rounded-xl p-3 border transition cursor-pointer ${
-                  selectedP4Id === t.id
-                    ? 'bg-indigo-600 text-white border-indigo-600 shadow'
-                    : 'bg-white text-slate-800 border-slate-200 hover:border-indigo-300'
+        <div className="space-y-5">
+          {/* 2 Super-Pack Core Vocab Cards */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {P4_SUPER_PACKS.map((pack) => (
+              <div
+                key={pack.chapter}
+                className={`rounded-2xl border p-4 space-y-2 ${
+                  pack.chapter === 'work'
+                    ? 'bg-indigo-50/70 border-indigo-200'
+                    : 'bg-amber-50/70 border-amber-200'
                 }`}
               >
-                <div className="flex items-center justify-between gap-1 mb-1">
-                  <span
-                    className={`text-[10px] font-extrabold px-2 py-0.5 rounded-md ${
-                      selectedP4Id === t.id
-                        ? 'bg-white/20 text-white'
-                        : t.chapter === 'work'
-                        ? 'bg-indigo-50 text-indigo-700'
-                        : 'bg-amber-50 text-amber-800'
-                    }`}
-                  >
-                    {t.chapter === 'work' ? 'MẢNH 2: Công việc & APTIS' : 'MẢNH 3: Chuyến đi Vũng Tàu'}
-                  </span>
-                  {t.hotDec2026 && (
-                    <span className="text-[10px] font-bold text-amber-300 bg-amber-900/40 px-1.5 py-0.5 rounded">
-                      HOT T12
-                    </span>
-                  )}
+                <div className="flex items-center gap-2">
+                  <Layers className={`w-4 h-4 ${pack.chapter === 'work' ? 'text-indigo-700' : 'text-amber-700'}`} />
+                  <h3 className="text-sm font-extrabold text-slate-900">{pack.title}</h3>
                 </div>
-                <div className="text-xs font-bold leading-snug">{t.title}</div>
-              </button>
+                <p className="text-[11px] text-slate-600">{pack.coversCount}</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {pack.sharedVocab.map((v) => (
+                    <span key={v} className="text-[11px] font-mono bg-white border border-slate-200 px-2 py-1 rounded-lg text-slate-800">
+                      ★ {fillProfile(v, profile)}
+                    </span>
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
 
-          <div className="lg:col-span-8 rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
-            <div className="space-y-2 pb-3 border-b border-slate-100">
-              <h2 className="text-lg font-extrabold text-slate-900">{activeP4.title}</h2>
-              <div className="rounded-xl bg-indigo-50/70 border border-indigo-100 p-3.5 space-y-1 text-xs sm:text-sm text-indigo-950">
-                <div><strong>Q1:</strong> {activeP4.q1}</div>
-                <div><strong>Q2:</strong> {activeP4.q2}</div>
-                <div><strong>Q3:</strong> {activeP4.q3}</div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div className="lg:col-span-4 space-y-2">
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">
+                10 Nhóm Đề Part 4 (Gói 1: #1–6 · Gói 2: #7–10)
               </div>
-              {/* 60-second scratchpad cheat box */}
-              <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-950">
-                <div className="font-extrabold mb-1">📝 Nháp trong 60 giây chuẩn bị (chỉ cần ghi đúng 4 dòng biến số):</div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 font-mono text-[11px]">
-                  <div><strong>1. Chuyện:</strong> {fillProfile(activeP4.slotWhen, profile)} — {activeP4.chapter === 'work' ? 'Dự án + thi APTIS' : `Đi ${profile.favoritePlace}`}</div>
-                  <div><strong>2. 3 Cảm xúc:</strong> {activeP4.slotFeelBefore} → {activeP4.slotFeelDuring} → {activeP4.slotFeelAfter}</div>
+              {SPEAKING_P4_TOPICS.map((t) => (
+                <button
+                  key={t.id}
+                  onClick={() => setSelectedP4Id(t.id)}
+                  className={`w-full text-left rounded-xl p-3 border transition cursor-pointer ${
+                    selectedP4Id === t.id
+                      ? 'bg-indigo-600 text-white border-indigo-600 shadow'
+                      : 'bg-white text-slate-800 border-slate-200 hover:border-indigo-300'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-1 mb-1">
+                    <span
+                      className={`text-[10px] font-extrabold px-2 py-0.5 rounded-md ${
+                        selectedP4Id === t.id
+                          ? 'bg-white/20 text-white'
+                          : t.chapter === 'work'
+                          ? 'bg-indigo-50 text-indigo-700'
+                          : 'bg-amber-50 text-amber-800'
+                      }`}
+                    >
+                      {t.chapter === 'work' ? 'SIÊU GÓI 1: Dự án & APTIS' : 'SIÊU GÓI 2: Chuyến đi Vũng Tàu'}
+                    </span>
+                    {t.hotDec2026 && (
+                      <span className="text-[10px] font-bold text-amber-300 bg-amber-900/40 px-1.5 py-0.5 rounded">
+                        HOT T12
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-xs font-bold leading-snug">{t.title}</div>
+                </button>
+              ))}
+            </div>
+
+            <div className="lg:col-span-8 rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
+              <div className="space-y-2 pb-3 border-b border-slate-100">
+                <h2 className="text-lg font-extrabold text-slate-900">{activeP4.title}</h2>
+                <div className="rounded-xl bg-indigo-50/70 border border-indigo-100 p-3.5 space-y-1 text-xs sm:text-sm text-indigo-950">
+                  <div><strong>Q1:</strong> {activeP4.q1}</div>
+                  <div><strong>Q2:</strong> {activeP4.q2}</div>
+                  <div><strong>Q3:</strong> {activeP4.q3}</div>
+                </div>
+                <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-950">
+                  <div className="font-extrabold mb-1">📝 Nháp trong 60 giây chuẩn bị (chỉ ghi 2 dòng cốt lõi):</div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 font-mono text-[11px]">
+                    <div><strong>1. Gói:</strong> {activeP4.chapter === 'work' ? 'Gói 1 — Dự án + APTIS B2' : `Gói 2 — Chuyến đi ${profile.favoritePlace}`}</div>
+                    <div><strong>2. 3 Cảm xúc:</strong> {activeP4.slotFeelBefore} → {activeP4.slotFeelDuring} → {activeP4.slotFeelAfter}</div>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                Bài nói B2–C1 (Chữ trắng = CỐ ĐỊNH 100% mọi đề · Tô vàng = Biến số)
-              </span>
-              <button
-                onClick={() => speakSample(buildP4Template(activeP4))}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold cursor-pointer"
-              >
-                <Volume2 className="w-3.5 h-3.5" /> Nghe đọc mẫu 120s
-              </button>
-            </div>
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  Bài nói B2–C1 (Chữ trắng = CỐ ĐỊNH 100% · Tô vàng = Biến số theo Gói)
+                </span>
+                <button
+                  onClick={() => speakSample(buildP4Template(activeP4))}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold cursor-pointer"
+                >
+                  <Volume2 className="w-3.5 h-3.5" /> Nghe đọc mẫu 120s
+                </button>
+              </div>
 
-            {hideSamples ? (
-              <div className="rounded-xl bg-slate-100 p-8 text-center text-sm text-slate-500 space-y-2">
-                <p className="font-bold text-slate-700">Chế độ tự luyện đang bật</p>
-                <p className="text-xs">
-                  Bấm <strong>P4 Prep (60s)</strong> nhìn hộp nháp phía trên, sau đó bấm <strong>P4 Nói (120s)</strong> và ghép vào Khung Cố Định!
-                </p>
-              </div>
-            ) : (
-              <div className="rounded-xl bg-slate-900 text-slate-100 p-5 text-xs sm:text-sm leading-relaxed whitespace-pre-line">
-                <FormulaText text={fillProfile(buildP4Template(activeP4), profile)} dark />
-              </div>
-            )}
+              {hideSamples ? (
+                <div className="rounded-xl bg-slate-100 p-8 text-center text-sm text-slate-500 space-y-2">
+                  <p className="font-bold text-slate-700">Chế độ tự luyện đang bật</p>
+                  <p className="text-xs">
+                    Bấm <strong>P4 Prep (60s)</strong> nhìn hộp nháp phía trên, sau đó bấm <strong>P4 Nói (120s)</strong> và ghép vào Khung Cố Định!
+                  </p>
+                </div>
+              ) : (
+                <div className="rounded-xl bg-slate-900 text-slate-100 p-5 text-xs sm:text-sm leading-relaxed whitespace-pre-line">
+                  <FormulaText text={fillProfile(buildP4Template(activeP4), profile)} dark />
+                </div>
+              )}
+            </div>
           </div>
         </div>
       )}
