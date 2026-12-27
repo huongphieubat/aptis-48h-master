@@ -1,11 +1,16 @@
 import React, { useState } from 'react'
-import { PenTool, Copy, Check, Sparkles, FileText, ArrowRightLeft, Award } from 'lucide-react'
+import { PenTool, Copy, Check, Sparkles, FileText, ArrowRightLeft, Award, Tag } from 'lucide-react'
 import {
   WRITING_RULES,
   STYLE_CONVERSION_TABLE,
   THREE_UNIVERSAL_SCENARIOS,
   CLUB_WRITING_SETS,
 } from '../data/writingData'
+import {
+  FormulaRenderer,
+  CodebookLegend,
+  stripFormulaMarkers,
+} from './FormulaRenderer'
 import { fillProfile, type UserProfile } from '../types'
 
 interface WritingViewProps {
@@ -16,10 +21,6 @@ function countWords(text: string): number {
   const trimmed = text.trim()
   if (!trimmed) return 0
   return trimmed.split(/\s+/).length
-}
-
-function stripBrackets(text: string): string {
-  return text.replaceAll('[[', '').replaceAll(']]', '')
 }
 
 function WordBadge({ count, min, max }: { count: number; min: number; max: number }) {
@@ -42,30 +43,11 @@ function WordBadge({ count, min, max }: { count: number; min: number; max: numbe
   )
 }
 
-function FormulaBox({ text }: { text: string }) {
-  const parts = text.split(/(\[\[.*?\]\])/g)
-  return (
-    <>
-      {parts.map((part, idx) =>
-        part.startsWith('[[') && part.endsWith(']]') ? (
-          <span
-            key={idx}
-            className="inline bg-amber-400/20 text-amber-200 border border-amber-400/40 font-semibold px-1 py-0.5 rounded"
-          >
-            {part.slice(2, -2)}
-          </span>
-        ) : (
-          <span key={idx}>{part}</span>
-        )
-      )}
-    </>
-  )
-}
-
 export const WritingView: React.FC<WritingViewProps> = ({ profile }) => {
   const [subTab, setSubTab] = useState<'framework' | 'studio'>('studio')
   const [selectedClubId, setSelectedClubId] = useState(CLUB_WRITING_SETS[0].id)
   const [showSample, setShowSample] = useState<Record<string, boolean>>({})
+  const [showCodeBadges, setShowCodeBadges] = useState(true)
   const [drafts, setDrafts] = useState<Record<string, string>>({})
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
 
@@ -73,7 +55,7 @@ export const WritingView: React.FC<WritingViewProps> = ({ profile }) => {
   const scenario = THREE_UNIVERSAL_SCENARIOS.find((s) => s.id === club.scenarioId)!
 
   const copyText = (key: string, txt: string) => {
-    navigator.clipboard.writeText(stripBrackets(txt))
+    navigator.clipboard.writeText(stripFormulaMarkers(txt, true))
     setCopiedKey(key)
     setTimeout(() => setCopiedKey(null), 1600)
   }
@@ -83,12 +65,12 @@ export const WritingView: React.FC<WritingViewProps> = ({ profile }) => {
   }
 
   const masterInformalFormula = fillProfile(
-    `Hi {{friendName}},\nHow’s it going? Have you seen the email from our [[TÊN CLB]] about [[TÓM TẮT TIN]]? Honestly, I’m [[over the moon / really worried]]! I’m planning to email the manager suggesting [[GIẢI PHÁP 1]] and [[GIẢI PHÁP 2]]. What do you think?\nHugs,\n{{name}}`,
+    `Hi {{friendName}},\nHow’s it going? Have you seen the email from our [[T:Tên CLB]] about [[C:Tóm tắt tin]]? Honestly, I’m [[E:over the moon / really worried]]! I’m planning to email the manager suggesting [[V:Giải pháp 1 (V-ing)]] and [[V:Giải pháp 2 (V-ing)]]. What do you think?\nHugs,\n{{name}}`,
     profile
   )
 
   const masterFormalFormula = fillProfile(
-    `Dear Sir/Madam,\n\nMy name is {{fullName}}, and I have been an active member of the [[TÊN CLB]] for five months. I am writing in response to your recent announcement regarding [[TÓM TẮT TÌNH HUỐNG]].\n\nFrankly, I am [[absolutely delighted / deeply concerned]] about this matter. From my perspective, we should consider [[GIẢI PHÁP 1 + V-ing]], as this would [[LÝ DO 1]].\n\nIn addition, it would be advisable to [[GIẢI PHÁP 2]]. Not only would this attract wider support from both young and elderly members, but it would also strengthen our club’s reputation.\n\nI trust these recommendations will prove constructive. I look forward to hearing from you.\n\nSincerely,\n{{fullName}}`,
+    `Dear Sir/Madam,\n\nMy name is {{fullName}}, and I have been an active member of the [[T:Tên CLB]] for five months. I am writing in response to your recent announcement regarding [[C:Tóm tắt tình huống]].\n\nFrankly, I am [[E:absolutely delighted / deeply concerned]] about this matter. From my perspective, we should consider [[V:Giải pháp 1 (V-ing)]], as [[B:Lý do 1]].\n\nIn addition, it would be advisable to [[V:Giải pháp 2 (V1)]]. Not only would this [[B:Lợi ích 1 (V1)]], but it would also [[B:Lợi ích 2 (V1)]].\n\nI trust these recommendations will prove constructive. I look forward to hearing from you.\n\nSincerely,\n{{fullName}}`,
     profile
   )
 
@@ -98,50 +80,64 @@ export const WritingView: React.FC<WritingViewProps> = ({ profile }) => {
       <section className="rounded-2xl bg-gradient-to-r from-emerald-950 via-slate-900 to-indigo-950 p-6 text-white shadow-md space-y-4">
         <div className="space-y-1.5 max-w-3xl">
           <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-300">
-            <Award className="w-4 h-4" /> Nén 29 CLB → Đúng 2 Siêu Nhóm B2–C1 · Tự động điền {profile.fullName}
+            <Award className="w-4 h-4" /> Đồng bộ 100% Ký Hiệu [T][C][E][V][B] với Speaking · Chuẩn B2–C1
           </div>
           <h1 className="text-2xl font-extrabold">
-            Writing Part 1–4: Cùng 1 Bộ Khung & Từ Vựng B2–C1 (Chỉ Thay 4 Ô Vàng!)
+            Writing Part 1–4: Cùng 1 Bộ Mã [T] [C] [E] [V] [B] — Cân Mọi CLB (Kể Cả Đề Lạ!)
           </h1>
           <p className="text-sm text-slate-200">
-            <strong>Siêu Nhóm A (Tin vui / Sự kiện: Book v1, Film, Fitness, Social)</strong> và <strong>Siêu Nhóm B (Sự cố / Đóng cửa: Music, Book v2)</strong> giữ Y HỆT 85% câu chữ & từ vựng B2–C1, giúp bạn gõ nhanh không sót ý và đạt đúng giới hạn từ!
+            Không cần nhớ tên quy ước khác cho Writing! Gặp bất kỳ CLB nào, chỉ cần rút <code className="text-sky-300">[T]</code> Tên CLB → <code className="text-violet-300">[C]</code> Tình huống → <code className="text-rose-300">[E]</code> Cảm xúc → <code className="text-emerald-300">[V]</code> 2 Giải pháp → <code className="text-amber-300">[B]</code> Lợi ích B2!
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={() => setSubTab('studio')}
+              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer transition ${
+                subTab === 'studio' ? 'bg-white text-slate-950 shadow' : 'bg-white/10 text-slate-200 hover:bg-white/20'
+              }`}
+            >
+              <FileText className="w-4 h-4" /> Xưởng Gõ 6 CLB HOT (Có Đếm Từ)
+            </button>
+            <button
+              onClick={() => setSubTab('framework')}
+              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer transition ${
+                subTab === 'framework' ? 'bg-white text-slate-950 shadow' : 'bg-white/10 text-slate-200 hover:bg-white/20'
+              }`}
+            >
+              <ArrowRightLeft className="w-4 h-4" /> Khung Công Thức [T][C][E][V][B] & 2 Siêu Nhóm
+            </button>
+          </div>
+
           <button
-            onClick={() => setSubTab('studio')}
-            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer transition ${
-              subTab === 'studio' ? 'bg-white text-slate-950 shadow' : 'bg-white/10 text-slate-200 hover:bg-white/20'
+            onClick={() => setShowCodeBadges((v) => !v)}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
+              showCodeBadges ? 'bg-sky-400 text-slate-950' : 'bg-white/10 text-slate-200 hover:bg-white/20'
             }`}
           >
-            <FileText className="w-4 h-4" /> Xưởng Gõ 6 CLB HOT (Tô màu Biến số)
-          </button>
-          <button
-            onClick={() => setSubTab('framework')}
-            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer transition ${
-              subTab === 'framework' ? 'bg-white text-slate-950 shadow' : 'bg-white/10 text-slate-200 hover:bg-white/20'
-            }`}
-          >
-            <ArrowRightLeft className="w-4 h-4" /> Khung Công Thức B2–C1 & 2 Siêu Nhóm CLB
+            <Tag className="w-3.5 h-3.5" />
+            {showCodeBadges ? 'Đang hiện nhãn [T][C][E][V][B]' : 'Hiện nhãn [T][C][E][V][B]'}
           </button>
         </div>
       </section>
 
+      {/* SHARED CODEBOOK LEGEND */}
+      <CodebookLegend codes={['T', 'C', 'E', 'V', 'B']} compact />
+
       {/* FRAMEWORK TAB */}
       {subTab === 'framework' && (
         <div className="space-y-6">
-          {/* Pinned B2+ Master Email Formulas */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div className="rounded-2xl bg-slate-900 text-slate-100 p-5 space-y-2.5 border border-amber-400/30">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-extrabold uppercase tracking-wider text-amber-300">
                   CÔNG THỨC EMAIL 1 — INFORMAL (~47 TỪ)
                 </span>
-                <span className="text-[11px] font-mono text-slate-400">Chữ trắng cố định 100%</span>
+                <span className="text-[11px] font-mono text-slate-400">[T] → [C] → [E] → [V]</span>
               </div>
               <div className="text-xs sm:text-sm leading-relaxed whitespace-pre-line">
-                <FormulaBox text={masterInformalFormula} />
+                <FormulaRenderer text={masterInformalFormula} dark showCodeBadges={showCodeBadges} />
               </div>
             </div>
             <div className="rounded-2xl bg-slate-900 text-slate-100 p-5 space-y-2.5 border border-indigo-400/30">
@@ -149,15 +145,14 @@ export const WritingView: React.FC<WritingViewProps> = ({ profile }) => {
                 <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-300">
                   CÔNG THỨC EMAIL 2 — FORMAL B2–C1 (~138 TỪ)
                 </span>
-                <span className="text-[11px] font-mono text-slate-400">KHÔNG viết tắt!</span>
+                <span className="text-[11px] font-mono text-slate-400">[T] → [C] → [E] → [V] → [B]</span>
               </div>
               <div className="text-xs sm:text-sm leading-relaxed whitespace-pre-line">
-                <FormulaBox text={masterFormalFormula} />
+                <FormulaRenderer text={masterFormalFormula} dark showCodeBadges={showCodeBadges} />
               </div>
             </div>
           </div>
 
-          {/* 2 Super Groups */}
           <div className="space-y-3">
             <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-amber-500" />
@@ -173,13 +168,13 @@ export const WritingView: React.FC<WritingViewProps> = ({ profile }) => {
                   <p className="text-xs text-slate-500">
                     <strong>Tình huống:</strong> {sc.examples}
                   </p>
-                  <div className="text-xs bg-amber-50 rounded-lg p-2.5 text-amber-900">
-                    Cảm xúc cố định: <strong>{sc.feelingInformal}</strong> (Bạn) · <strong>{sc.feelingFormal}</strong> (Manager)
+                  <div className="text-xs bg-rose-50 rounded-lg p-2.5 text-rose-900">
+                    [E] Cảm xúc cố định: <strong>{sc.feelingInformal}</strong> (Bạn) · <strong>{sc.feelingFormal}</strong> (Manager)
                   </div>
                   <ul className="space-y-1.5 text-xs font-mono text-slate-700">
                     {sc.solutionsEn.map((sol, idx) => (
                       <li key={idx} className="bg-slate-50 rounded-lg p-2.5 border border-slate-200/70">
-                        Giải pháp {idx + 1}: {sol}
+                        {sol}
                       </li>
                     ))}
                   </ul>
@@ -208,7 +203,6 @@ export const WritingView: React.FC<WritingViewProps> = ({ profile }) => {
             ))}
           </div>
 
-          {/* Style Conversion Table */}
           <div className="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs space-y-3">
             <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
               <PenTool className="w-5 h-5 text-indigo-600" />
@@ -241,7 +235,6 @@ export const WritingView: React.FC<WritingViewProps> = ({ profile }) => {
       {/* INTERACTIVE WRITING STUDIO TAB */}
       {subTab === 'studio' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          {/* Club selector */}
           <div className="lg:col-span-4 space-y-2">
             <div className="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">
               6 CLB HOT T12 → Nhóm A (4 CLB Tin Vui) · Nhóm B (2 CLB Sự Cố)
@@ -264,12 +257,11 @@ export const WritingView: React.FC<WritingViewProps> = ({ profile }) => {
             ))}
           </div>
 
-          {/* Active Club Practice Area */}
           <div className="lg:col-span-8 space-y-5">
             {/* Part 2 */}
             <div className="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-base font-extrabold text-slate-900">Part 2 · Câu hỏi ngắn (1 Khung B2 duy nhất · 20–30 từ)</h2>
+                <h2 className="text-base font-extrabold text-slate-900">Part 2 · Câu hỏi ngắn (Mã [T] → [B] · 20–30 từ)</h2>
                 <WordBadge count={countWords(drafts[`${club.id}-p2`] || '')} min={20} max={35} />
               </div>
               <p className="text-sm font-semibold text-indigo-900 bg-indigo-50 rounded-xl px-3.5 py-2.5">
@@ -286,11 +278,11 @@ export const WritingView: React.FC<WritingViewProps> = ({ profile }) => {
                 onClick={() => setShowSample((p) => ({ ...p, [`${club.id}-p2`]: !p[`${club.id}-p2`] }))}
                 className="text-xs font-bold text-indigo-700 hover:underline cursor-pointer"
               >
-                {showSample[`${club.id}-p2`] ? 'Ẩn bài mẫu' : 'Xem mẫu B2+ (tô màu biến số)'}
+                {showSample[`${club.id}-p2`] ? 'Ẩn bài mẫu' : 'Xem mẫu B2+ (mã hóa [T][B])'}
               </button>
               {showSample[`${club.id}-p2`] && (
                 <div className="rounded-xl bg-slate-900 text-slate-100 p-3.5 text-xs sm:text-sm leading-relaxed">
-                  <FormulaBox text={fillProfile(club.part2Sample, profile)} />
+                  <FormulaRenderer text={fillProfile(club.part2Sample, profile)} dark showCodeBadges={showCodeBadges} />
                 </div>
               )}
             </div>
@@ -334,7 +326,7 @@ export const WritingView: React.FC<WritingViewProps> = ({ profile }) => {
             <div className="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs space-y-4">
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                  <h2 className="text-base font-extrabold text-slate-900">Part 4 · Viết 2 Email (85% Cố định · Chữ vàng = Biến số)</h2>
+                  <h2 className="text-base font-extrabold text-slate-900">Part 4 · Viết 2 Email (Mã [T][C][E][V][B])</h2>
                   <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800">
                     {scenario.badge}
                   </span>
@@ -349,7 +341,7 @@ export const WritingView: React.FC<WritingViewProps> = ({ profile }) => {
                 const k1 = `${club.id}-e1`
                 const sample1 = fillProfile(club.email1Template, profile)
                 const frame1 = fillProfile(
-                  `Hi {{friendName}},\nHow’s it going? Have you seen the email from our [TÊN CLB] about [TÓM TẮT TIN]? Honestly, I’m ${scenario.feelingInformal}! I’m planning to email the manager suggesting [GIẢI PHÁP 1] and [GIẢI PHÁP 2]. What do you think?\nHugs,\n{{name}}`,
+                  `Hi {{friendName}},\nHow’s it going? Have you seen the email from our [T] about [C]? Honestly, I’m ${scenario.feelingInformal}! I’m planning to email the manager suggesting [V1] and [V2]. What do you think?\nHugs,\n{{name}}`,
                   profile
                 )
                 return (
@@ -372,13 +364,13 @@ export const WritingView: React.FC<WritingViewProps> = ({ profile }) => {
                         onClick={() => insertTemplate(k1, frame1)}
                         className="font-bold text-amber-800 hover:underline cursor-pointer"
                       >
-                        + Chèn Khung Công Thức (chỉ điền biến số)
+                        + Chèn Khung [T][C][E][V]
                       </button>
                       <button
                         onClick={() => setShowSample((p) => ({ ...p, [k1]: !p[k1] }))}
                         className="font-bold text-indigo-700 hover:underline cursor-pointer"
                       >
-                        {showSample[k1] ? 'Ẩn bài mẫu' : 'Xem bài mẫu (tô màu biến số)'}
+                        {showSample[k1] ? 'Ẩn bài mẫu' : 'Xem bài mẫu (mã hóa màu)'}
                       </button>
                     </div>
                     {showSample[k1] && (
@@ -390,7 +382,7 @@ export const WritingView: React.FC<WritingViewProps> = ({ profile }) => {
                           {copiedKey === k1 ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
                           {copiedKey === k1 ? 'Đã copy' : 'Copy'}
                         </button>
-                        <FormulaBox text={sample1} />
+                        <FormulaRenderer text={sample1} dark showCodeBadges={showCodeBadges} />
                       </div>
                     )}
                   </div>
@@ -402,7 +394,7 @@ export const WritingView: React.FC<WritingViewProps> = ({ profile }) => {
                 const k2 = `${club.id}-e2`
                 const sample2 = fillProfile(club.email2Template, profile)
                 const frame2 = fillProfile(
-                  `Dear Sir/Madam,\n\nMy name is {{fullName}}, and I have been an active member of the [TÊN CLB] for five months. I am writing in response to your recent announcement regarding [TÓM TẮT TÌNH HUỐNG].\n\nFrankly, I am ${scenario.feelingFormal} about this matter. From my perspective, we should consider [GIẢI PHÁP 1 + V-ing], as this would [LÝ DO 1].\n\nIn addition, it would be advisable to [GIẢI PHÁP 2]. Not only would this attract wider support from both young and elderly members, but it would also strengthen our club’s reputation.\n\nI trust these recommendations will prove constructive. I look forward to hearing from you.\n\nSincerely,\n{{fullName}}`,
+                  `Dear Sir/Madam,\n\nMy name is {{fullName}}, and I have been an active member of the [T] for five months. I am writing in response to your recent announcement regarding [C].\n\nFrankly, I am ${scenario.feelingFormal} about this matter. From my perspective, we should consider [V1: V-ing], as [B1].\n\nIn addition, it would be advisable to [V2: V1]. Not only would this [B2], but it would also [B3].\n\nI trust these recommendations will prove constructive. I look forward to hearing from you.\n\nSincerely,\n{{fullName}}`,
                   profile
                 )
                 return (
@@ -425,13 +417,13 @@ export const WritingView: React.FC<WritingViewProps> = ({ profile }) => {
                         onClick={() => insertTemplate(k2, frame2)}
                         className="font-bold text-indigo-700 hover:underline cursor-pointer"
                       >
-                        + Chèn Khung Công Thức B2–C1 (chỉ điền biến số)
+                        + Chèn Khung B2–C1 [T][C][E][V][B]
                       </button>
                       <button
                         onClick={() => setShowSample((p) => ({ ...p, [k2]: !p[k2] }))}
                         className="font-bold text-emerald-700 hover:underline cursor-pointer"
                       >
-                        {showSample[k2] ? 'Ẩn bài mẫu' : 'Xem bài mẫu (tô màu biến số)'}
+                        {showSample[k2] ? 'Ẩn bài mẫu' : 'Xem bài mẫu (mã hóa màu)'}
                       </button>
                     </div>
                     {showSample[k2] && (
@@ -443,7 +435,7 @@ export const WritingView: React.FC<WritingViewProps> = ({ profile }) => {
                           {copiedKey === k2 ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
                           {copiedKey === k2 ? 'Đã copy' : 'Copy'}
                         </button>
-                        <FormulaBox text={sample2} />
+                        <FormulaRenderer text={sample2} dark showCodeBadges={showCodeBadges} />
                       </div>
                     )}
                   </div>

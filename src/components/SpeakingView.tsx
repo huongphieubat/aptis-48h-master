@@ -15,6 +15,7 @@ import {
   Flame,
   Award,
   Layers,
+  Tag,
 } from 'lucide-react'
 import {
   SPEAKING_MASTER_SKELETONS,
@@ -28,46 +29,15 @@ import {
   buildP4Template,
   type P1ClusterId,
 } from '../data/speakingData'
+import {
+  FormulaRenderer,
+  CodebookLegend,
+  stripFormulaMarkers,
+} from './FormulaRenderer'
 import { fillProfile, type UserProfile } from '../types'
 
 interface SpeakingViewProps {
   profile: UserProfile
-}
-
-function stripFormulaMarkers(text: string): string {
-  return text
-    .replaceAll('[[', '')
-    .replaceAll(']]', '')
-    .replaceAll(' // ', '. ')
-    .replaceAll(' / ', ', ')
-    .replaceAll('//', '')
-    .replaceAll('/', '')
-}
-
-function FormulaText({ text, dark = false }: { text: string; dark?: boolean }) {
-  const parts = text.split(/(\[\[.*?\]\])/g)
-  return (
-    <>
-      {parts.map((part, idx) => {
-        if (part.startsWith('[[') && part.endsWith(']]')) {
-          const inner = part.slice(2, -2)
-          return (
-            <span
-              key={idx}
-              className={
-                dark
-                  ? 'inline bg-amber-400/20 text-amber-200 border border-amber-400/40 font-semibold px-1 py-0.5 rounded'
-                  : 'inline bg-amber-100 text-amber-950 border border-amber-300/80 font-semibold px-1 py-0.5 rounded'
-              }
-            >
-              {inner}
-            </span>
-          )
-        }
-        return <span key={idx}>{part}</span>
-      })}
-    </>
-  )
 }
 
 export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
@@ -75,6 +45,7 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
   const [p1Mode, setP1Mode] = useState<'cards' | 'matrix'>('cards')
   const [p1Filter, setP1Filter] = useState<'ALL' | 'HOT' | P1ClusterId>('ALL')
   const [p1Opener, setP1Opener] = useState<'When it comes to' | 'Speaking of' | 'Honestly, regarding'>('When it comes to')
+  const [showCodeBadges, setShowCodeBadges] = useState(true)
 
   const [selectedPicId, setSelectedPicId] = useState(SPEAKING_PICTURE_DRILLS[0].id)
   const [selectedP4Id, setSelectedP4Id] = useState(SPEAKING_P4_TOPICS[0].id)
@@ -142,13 +113,13 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1.5 max-w-2xl">
             <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-300">
-              <Award className="w-4 h-4" /> Hệ Siêu Cụm B2+ Tối Giản Biến Thiên · Hồ sơ {profile.name}
+              <Award className="w-4 h-4" /> Hệ Mã Hóa Ngôn Ngữ Vạn Năng [T][C][V][B][E][W][D] · Chuẩn B2+
             </div>
             <h1 className="text-2xl font-extrabold">
-              Speaking Part 1–4: Các Đề Gần Nhau Dùng CHUNG 1 Bộ Từ Vựng B2+
+              Speaking Part 1–4: Cùng 1 Bộ Ký Hiệu Logic Cho Mọi Đề (Kể Cả Đề Lạ!)
             </h1>
             <p className="text-sm text-indigo-100/90 leading-relaxed">
-              <strong>22 đề Part 1 → nén còn 5 Siêu Cụm</strong> · <strong>8 tranh Part 2–3 → nén còn 3 Cụm</strong> · <strong>10 nhóm Part 4 → nén còn đúng 2 Siêu Gói</strong>. Trong cùng 1 cụm, 85–90% câu chữ và từ vựng B2 giữ Y CHANG — chỉ đổi vài từ khóa theo đề!
+              Mỗi chữ cái là <strong>đúng tên vai trò ngữ pháp</strong>: <code className="text-sky-300">[T]</code> Chủ đề · <code className="text-violet-300">[C]</code> Mệnh đề chốt lõi (<em>Adj B2 + T + is/was + Bổ ngữ</em>) · <code className="text-emerald-300">[V]</code> Hành động · <code className="text-amber-300">[B]</code> Lợi ích B2 · <code className="text-rose-300">[E]</code> Cảm xúc · <code className="text-teal-300">[W]</code> Bối cảnh · <code className="text-orange-300">[D]</code> Đối lập.
             </p>
           </div>
 
@@ -204,7 +175,7 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
           </div>
         </div>
 
-        {/* Navigation + Hide toggle */}
+        {/* Navigation + Toggles */}
         <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/15">
           <div className="flex flex-wrap gap-2">
             {[
@@ -225,15 +196,32 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
             ))}
           </div>
 
-          <button
-            onClick={() => setHideSamples((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-amber-300 cursor-pointer"
-          >
-            {hideSamples ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-            {hideSamples ? 'Đang ẩn bài mẫu (Bấm để hiện)' : 'Ẩn bài mẫu để tự luyện'}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              onClick={() => setShowCodeBadges((v) => !v)}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
+                showCodeBadges ? 'bg-sky-400 text-slate-950' : 'bg-white/10 text-slate-200 hover:bg-white/20'
+              }`}
+            >
+              <Tag className="w-3.5 h-3.5" />
+              {showCodeBadges ? 'Đang hiện nhãn [T][C][V][B]' : 'Hiện nhãn [T][C][V][B]'}
+            </button>
+            <button
+              onClick={() => setHideSamples((v) => !v)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-amber-300 cursor-pointer"
+            >
+              {hideSamples ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+              {hideSamples ? 'Đang ẩn bài mẫu' : 'Ẩn bài mẫu tự luyện'}
+            </button>
+          </div>
         </div>
       </section>
+
+      {/* UNIVERSAL CODEBOOK LEGEND */}
+      <CodebookLegend
+        codes={section === 'p1' ? ['T', 'C', 'V', 'B'] : ['T', 'C', 'V', 'B', 'E', 'W', 'D']}
+        compact={section === 'p1'}
+      />
 
       {/* SECTION 1: 4 MASTER B2+ SKELETONS */}
       {section === 'rules' && (
@@ -256,7 +244,7 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
                   💡 {r.perExamNote}
                 </p>
                 <div className="rounded-xl bg-slate-900 text-slate-100 p-4 text-xs sm:text-sm leading-relaxed whitespace-pre-line font-normal">
-                  <FormulaText text={fillProfile(r.fixedSkeleton, profile)} dark />
+                  <FormulaRenderer text={fillProfile(r.fixedSkeleton, profile)} dark showCodeBadges={showCodeBadges} />
                 </div>
                 <div className="flex flex-wrap gap-2 pt-1">
                   {r.b2Features.map((feat) => (
@@ -272,7 +260,7 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
           <div className="rounded-2xl bg-amber-50 border border-amber-200 p-5 space-y-3">
             <h3 className="text-base font-extrabold text-amber-950 flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-amber-600" />
-              4 Cụm Cứu Nguy & Đổi Nhịp Chuẩn B2+
+              4 Công Thức Ứng Biến Nhanh Chuẩn B2+
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {SPEAKING_RESCUE_PHRASES.map((item) => (
@@ -295,7 +283,7 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
               <div className="flex items-center gap-2">
                 <Mic className="w-4 h-4 text-amber-300" />
                 <span className="text-xs font-extrabold uppercase tracking-wider text-amber-300">
-                  1 CÔNG THỨC B2+ DUY NHẤT · 22 ĐỀ NÉN CÒN 5 SIÊU CỤM CHUNG TỪ VỰNG
+                  PHƯƠNG TRÌNH PART 1 B2+ DUY NHẤT: [T] → [C] → [V] → [B]
                 </span>
               </div>
               <div className="flex items-center gap-1.5">
@@ -315,9 +303,10 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
             </div>
 
             <div className="rounded-xl bg-white/5 border border-white/10 p-3.5 text-xs sm:text-sm leading-relaxed">
-              <FormulaText
-                text={`${p1Opener} [[A: TỪ KHÓA ĐỀ]], / I would say that [[B: Ý CHỐT CỤM]], / which is something I genuinely value in my daily life. // Even though I have a pretty hectic schedule as ${profile.job} in ${profile.city}, / I always make time to [[C: HÀNH ĐỘNG CHUNG CỦA CỤM]]. // What I appreciate most about it is that / it not only helps me unwind and recharge my batteries, / but also [[D: LỢI ÍCH CHUNG CỦA CỤM]].`}
+              <FormulaRenderer
+                text={`${p1Opener} [[T:Từ khóa đề (N / V-ing)]], / I would say that [[C:Adj B2 + Chủ ngữ chứa T + is/was + Bổ ngữ B2]], / which is something I genuinely value in my daily life. // Even though I have a pretty hectic schedule as ${profile.job} in ${profile.city}, / I always make time to [[V:V1 hành động chung của cụm]]. // What I appreciate most about it is that / it not only helps me unwind and recharge my batteries, / but also [[B:V-s/es lợi ích chung của cụm]].`}
                 dark
+                showCodeBadges={showCodeBadges}
               />
             </div>
 
@@ -348,7 +337,7 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
                       p1Filter === cl.id ? 'bg-emerald-400 text-slate-950' : 'bg-white/10 text-slate-200 hover:bg-white/20'
                     }`}
                   >
-                    {cl.badge.split(' ')[0]} {cl.id.slice(1)} ({SPEAKING_P1_ALL_22.filter((x) => x.clusterId === cl.id).length})
+                    Cụm {cl.id.slice(1)} ({SPEAKING_P1_ALL_22.filter((x) => x.clusterId === cl.id).length})
                   </button>
                 ))}
               </div>
@@ -368,7 +357,7 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
                     p1Mode === 'matrix' ? 'bg-white text-slate-950' : 'bg-white/10 text-slate-200 hover:bg-white/20'
                   }`}
                 >
-                  <Table2 className="w-3.5 h-3.5" /> Bảng Ma Trận
+                  <Table2 className="w-3.5 h-3.5" /> Bảng Ma Trận [T][C][V][B]
                 </button>
               </div>
             </div>
@@ -382,10 +371,10 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
                   <thead>
                     <tr className="bg-slate-100 border-b border-slate-200 text-slate-700">
                       <th className="p-3 font-extrabold">Siêu Cụm & Chủ đề ({visibleP1.length})</th>
-                      <th className="p-3 font-extrabold text-amber-900">[A] Đề</th>
-                      <th className="p-3 font-extrabold text-amber-900">[B] Chốt chính</th>
-                      <th className="p-3 font-extrabold text-emerald-800">[C] Hành động (Chung cụm!)</th>
-                      <th className="p-3 font-extrabold text-indigo-800">[D] Lợi ích (Chung cụm!)</th>
+                      <th className="p-3 font-extrabold text-sky-800">[T] Topic</th>
+                      <th className="p-3 font-extrabold text-violet-800">[C] Core (Adj+T + is/was)</th>
+                      <th className="p-3 font-extrabold text-emerald-800">[V] Verb (Chung cụm!)</th>
+                      <th className="p-3 font-extrabold text-amber-800">[B] Benefit (Chung cụm!)</th>
                       <th className="p-3 font-extrabold text-center">Loa</th>
                     </tr>
                   </thead>
@@ -393,7 +382,7 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
                     {visibleP1.map((item) => {
                       const fullTpl = buildP1Template(item, p1Opener)
                       return (
-                        <tr key={item.id} className="hover:bg-amber-50/40 align-top">
+                        <tr key={item.id} className="hover:bg-slate-50 align-top">
                           <td className="p-3 font-bold text-slate-900 min-w-[160px]">
                             <span className="inline-block text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 mr-1">
                               Cụm {item.clusterId.slice(1)}
@@ -405,10 +394,10 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
                             )}
                             <div className="mt-1">{item.topicVi}</div>
                           </td>
-                          <td className="p-3 font-mono text-amber-950">{fillProfile(item.slotA, profile)}</td>
-                          <td className="p-3 text-slate-800">{fillProfile(item.slotB, profile)}</td>
-                          <td className="p-3 text-emerald-950 bg-emerald-50/30">{fillProfile(item.slotC, profile)}</td>
-                          <td className="p-3 text-indigo-950 bg-indigo-50/30">{fillProfile(item.slotD, profile)}</td>
+                          <td className="p-3 font-mono text-sky-950 bg-sky-50/30">{fillProfile(item.slotT, profile)}</td>
+                          <td className="p-3 text-violet-950 bg-violet-50/20">{fillProfile(item.slotC, profile)}</td>
+                          <td className="p-3 text-emerald-950 bg-emerald-50/30">{fillProfile(item.slotV, profile)}</td>
+                          <td className="p-3 text-amber-950 bg-amber-50/30">{fillProfile(item.slotB, profile)}</td>
                           <td className="p-3 text-center">
                             <button
                               onClick={() => speakSample(fullTpl)}
@@ -426,13 +415,12 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
               </div>
             </div>
           ) : (
-            /* MODE 2: GROUPED BY 5 SUPER-CLUSTERS WITH SHARED CORE VOCAB BANNER */
+            /* MODE 2: GROUPED BY 5 SUPER-CLUSTERS */
             <div className="space-y-6">
               {clustersToDisplay.map((cluster) => {
                 const items = visibleP1.filter((i) => i.clusterId === cluster.id)
                 return (
                   <div key={cluster.id} className="space-y-3">
-                    {/* Shared Vocab Core Banner for this Super-Cluster */}
                     <div className="rounded-2xl bg-emerald-50/80 border border-emerald-200 p-4 space-y-2">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
@@ -442,7 +430,7 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
                           <h2 className="text-base font-extrabold text-emerald-950">{cluster.title}</h2>
                         </div>
                         <span className="text-[11px] font-semibold text-emerald-800">
-                          Ô [C] & [D] dùng CHUNG Y HỆT cho cả {items.length} đề!
+                          [V] & [B] dùng CHUNG Y HỆT · [C] chung 1 cấu trúc [Adj+T + is/was]!
                         </span>
                       </div>
                       <div className="flex flex-wrap gap-1.5">
@@ -477,7 +465,7 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
                                   )}
                                   {item.isPast && (
                                     <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">
-                                      Thì Quá khứ
+                                      Thì Quá khứ (was / managed to)
                                     </span>
                                   )}
                                 </div>
@@ -495,11 +483,11 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
 
                             {hideSamples ? (
                               <div className="rounded-xl bg-slate-100 p-4 text-xs text-slate-500 italic text-center">
-                                Đang ẩn bài mẫu — Dùng bộ từ vựng lõi của {cluster.badge} phía trên và bấm Timer 30s!
+                                Đang ẩn bài mẫu — Rút [T] → dựng [C: Adj+T + is] → cắm [V] & [B] của {cluster.badge}!
                               </div>
                             ) : (
                               <p className="text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50/80 rounded-xl p-3.5 border border-slate-200/70">
-                                <FormulaText text={tpl} />
+                                <FormulaRenderer text={tpl} showCodeBadges={showCodeBadges} />
                               </p>
                             )}
                           </div>
@@ -514,12 +502,12 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
         </div>
       )}
 
-      {/* SECTION 3: PART 2 & 3 PICTURES (3 SHARED-VOCAB CLUSTERS) */}
+      {/* SECTION 3: PART 2 & 3 PICTURES */}
       {section === 'pics' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div className="lg:col-span-4 space-y-2">
             <div className="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">
-              8 Đề Tranh HOT T12 → Gom thành 3 Cụm Từ Vựng B2 Chung
+              8 Đề Tranh HOT T12 → 3 Cụm · Cùng Mã [T][C][V][B][E][W][D]
             </div>
             {SPEAKING_PICTURE_DRILLS.map((pic) => (
               <button
@@ -565,9 +553,9 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
             </div>
 
             {[
-              { label: 'Q1 (Khung B2+ cố định — chỉ thay biến số nhìn thấy trong tranh)', prompt: activePic.q1Prompt, tpl: activePic.q1Template },
-              { label: 'Q2 (Khung B2+ cố định — dùng chung bộ từ Cụm Gia đình / Vũng Tàu / Công viên)', prompt: activePic.q2Prompt, tpl: activePic.q2Template },
-              { label: 'Q3 (Khung B2+ & bộ lợi ích dùng CHUNG Y HỆT giữa các đề cùng cụm!)', prompt: activePic.q3Prompt, tpl: activePic.q3Template },
+              { label: 'Q1 (Khung B2+ cố định — mã [T][V][W][E][D])', prompt: activePic.q1Prompt, tpl: activePic.q1Template },
+              { label: 'Q2 (Khung B2+ cố định — mã [T][C][V][W][E])', prompt: activePic.q2Prompt, tpl: activePic.q2Template },
+              { label: 'Q3 (1 Khung [T] → [B] → [B] dùng CHUNG cho cả Part 2 & Part 3!)', prompt: activePic.q3Prompt, tpl: activePic.q3Template },
             ].map((q) => {
               const filled = fillProfile(q.tpl, profile)
               return (
@@ -586,11 +574,11 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
                   <div className="text-sm font-bold text-slate-900">{q.prompt}</div>
                   {hideSamples ? (
                     <div className="text-xs italic text-slate-500 py-2">
-                      Đang ẩn bài mẫu — Bấm Timer 45s và ráp biến số vào Khung B2+!
+                      Đang ẩn bài mẫu — Bấm Timer 45s và ráp đúng mã vào Khung B2+!
                     </div>
                   ) : (
                     <p className="text-xs sm:text-sm text-slate-700 leading-relaxed bg-white rounded-lg p-3.5 border border-slate-200/70">
-                      <FormulaText text={filled} />
+                      <FormulaRenderer text={filled} showCodeBadges={showCodeBadges} />
                     </p>
                   )}
                 </div>
@@ -600,10 +588,9 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
         </div>
       )}
 
-      {/* SECTION 4: PART 4 — 2 SUPER-PACKS COVERING ALL 10 GROUPS (29 PROMPTS) */}
+      {/* SECTION 4: PART 4 — 2 SUPER-PACKS */}
       {section === 'p4' && (
         <div className="space-y-5">
-          {/* 2 Super-Pack Core Vocab Cards */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {P4_SUPER_PACKS.map((pack) => (
               <div
@@ -677,17 +664,17 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
                   <div><strong>Q3:</strong> {activeP4.q3}</div>
                 </div>
                 <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-950">
-                  <div className="font-extrabold mb-1">📝 Nháp trong 60 giây chuẩn bị (chỉ ghi 2 dòng cốt lõi):</div>
+                  <div className="font-extrabold mb-1">📝 Nháp trong 60 giây chuẩn bị (chỉ ghi theo mã [W] [C] [E]):</div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 font-mono text-[11px]">
-                    <div><strong>1. Gói:</strong> {activeP4.chapter === 'work' ? 'Gói 1 — Dự án + APTIS B2' : `Gói 2 — Chuyến đi ${profile.favoritePlace}`}</div>
-                    <div><strong>2. 3 Cảm xúc:</strong> {activeP4.slotFeelBefore} → {activeP4.slotFeelDuring} → {activeP4.slotFeelAfter}</div>
+                    <div><strong>[W]+[C]:</strong> {activeP4.chapter === 'work' ? 'Gói 1 — Dự án + APTIS B2' : `Gói 2 — Chuyến đi ${profile.favoritePlace}`}</div>
+                    <div><strong>[E1→E2→E3]:</strong> {activeP4.slotFeelBefore} → {activeP4.slotFeelDuring} → {activeP4.slotFeelAfter}</div>
                   </div>
                 </div>
               </div>
 
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  Bài nói B2–C1 (Chữ trắng = CỐ ĐỊNH 100% · Tô vàng = Biến số theo Gói)
+                  Bài nói B2–C1 · Mã hóa [T][W][C][V] → [E] → [T][B]
                 </span>
                 <button
                   onClick={() => speakSample(buildP4Template(activeP4))}
@@ -706,7 +693,11 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
                 </div>
               ) : (
                 <div className="rounded-xl bg-slate-900 text-slate-100 p-5 text-xs sm:text-sm leading-relaxed whitespace-pre-line">
-                  <FormulaText text={fillProfile(buildP4Template(activeP4), profile)} dark />
+                  <FormulaRenderer
+                    text={fillProfile(buildP4Template(activeP4), profile)}
+                    dark
+                    showCodeBadges={showCodeBadges}
+                  />
                 </div>
               )}
             </div>
