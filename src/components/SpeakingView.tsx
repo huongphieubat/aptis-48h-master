@@ -322,7 +322,7 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ profile }) => {
 
             <div className="rounded-xl bg-white/5 border border-white/10 p-3.5 text-xs sm:text-sm leading-relaxed">
               <FormulaRenderer
-                text={`${p1Opener} [[T:Từ khóa đề (N / V-ing)]], / I would say that [[C:Adj B2 + Chủ ngữ chứa T + is/was + Bổ ngữ B2]], / which is something I truly value in daily life. // Even though I have a busy schedule as ${profile.job} in ${profile.city}, / I always make time to [[V:V1 hành động chung của cụm]]. // What I love most about it is that / it not only helps me wind down and clear my head, / but also [[B:V-s/es lợi ích chung của cụm]].`}
+                text={`${p1Opener} [[T:Từ khóa đề (N / V-ing)]], / I would say that [[C:Adj B2 + Chủ ngữ chứa T + is/was + Bổ ngữ B2]], / which is something I truly value in daily life. // Even though I have a busy schedule as ${profile.job} in ${profile.city}, / I always make time to [[V:V1 hành động chung của cụm]]. // Best of all, / it not only helps me wind down, / but also [[B:V-s/es lợi ích chung của cụm]].`}
                 dark
                 showCodeBadges={showCodeBadges}
               />

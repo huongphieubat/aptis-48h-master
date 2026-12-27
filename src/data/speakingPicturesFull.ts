@@ -546,7 +546,7 @@ export function buildP2Q1(p: FullP2Item): string {
 }
 
 export function buildP2Q2(p: FullP2Item): string {
- return `In my own life, / the best time I [[V:${p.q2V}]] was [[W:${p.q2W}]]. // Even though I had felt quite worn out from my busy office work in {{city}}, / [[C:${p.q2C}]]. // What made it truly special was that / it not only helped me wind down and clear my head, / but also left me feeling [[E:calm and thankful]].`
+  return `In my own life, / the best time I [[V:${p.q2V}]] was [[W:${p.q2W}]]. // Even though I had felt quite worn out from my busy office work in {{city}}, / [[C:${p.q2C}]]. // Best of all, / it not only helped me wind down, / but also left me feeling [[E:calm and thankful]].`
 }
 
 export function buildP2Q3(p: FullP2Item): string {

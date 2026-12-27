@@ -15,23 +15,23 @@ export const SPEAKING_MASTER_SKELETONS: SpeakingPartRule[] = [
     perExamNote:
       'Gặp bất kỳ đề nào (kể cả đề lạ): rút [T] từ câu hỏi → biến [T] thành chủ ngữ của [C] kèm tính từ ngắn B2 + is/was → thả [V] (V1) → chốt [B] (V-s/es)! 100% từ ngắn 1–2 âm tiết, đọc trôi không vấp.',
     fixedSkeleton:
-      'When it comes to [[T:Từ khóa chủ đề (N / V-ing)]], / I would say that [[C:Adj B2 + Chủ ngữ chứa T + is/was + Bổ ngữ B2]], / which is something I truly value in daily life. // Even though I have a busy schedule as {{job}} in {{city}}, / I always make time to [[V:V1 hành động lõi của cụm]]. // What I love most about it is that / it not only helps me wind down and clear my head, / but also [[B:V-s/es lợi ích lõi của cụm]].',
+      'When it comes to [[T:Từ khóa chủ đề (N / V-ing)]], / I would say that [[C:Adj B2 + Chủ ngữ chứa T + is/was + Bổ ngữ B2]], / which is something I truly value in daily life. // Even though I have a busy schedule as {{job}} in {{city}}, / I always make time to [[V:V1 hành động lõi của cụm]]. // Best of all, / it not only helps me wind down, / but also [[B:V-s/es lợi ích lõi của cụm]].',
     b2Features: [
-      'Thay hết từ dài dễ vấp (genuinely → truly, appreciate → love/value, recharge my batteries → wind down and clear my head).',
-      'Giữ trọn 4 cột ngữ pháp B2–C1: "When it comes to", "which is something I truly value", "Even though...", "What I love most... is that... not only..., but also..."!',
+      'Thay hết từ dài dễ vấp và câu lồng rối (genuinely → truly, What I appreciate most is that... → Best of all,).',
+      'Giữ trọn 4 cột ngữ pháp B2–C1: "When it comes to", "which is something I truly value", "Even though...", "Best of all, it not only..., but also..."!',
       '[V] luôn là động từ nguyên mẫu V1 · [B] luôn là động từ chia ngôi thứ 3 (V-s/es) hoặc V-ed nếu quá khứ.',
     ],
   },
   {
     part: 'Part 2: Tả 1 tranh + 2 câu phụ · Mã hóa [V] [W] [E] → [T] [B] (Bản Ngắn – Trôi – Chắc B2+)',
-    time: '3 câu × 45 giây (~82 từ/câu)',
-    b2Badge: 'B2+ Cố định (Looking closely + Judging from + Had felt worn out + First of all + On top of that)',
+    time: '3 câu × 45 giây (~80 từ/câu)',
+    b2Badge: 'B2+ Cố định (Looking closely + Judging from + Had felt worn out + Best of all + First of all)',
     perExamNote: '1 ca thi CHỈ CÓ 1 ĐỀ Part 2 → Học đúng 1 khung Q1–Q2–Q3 siêu ngắn gọn; Q3 dùng Y HỆT cho cả Part 2 và Part 3!',
     fixedSkeleton:
-      'Q1: Looking closely at this picture, / the first thing I notice is [[V:Ai + đang V-ing gì]] in [[W:Địa điểm]]. // Judging from their outfits and warm smiles, / they seem to be [[E:Tính từ trạng thái]] while [[V:Hành động phụ V-ing]]. // In the background, / I can also see [[W:Bối cảnh / Thời tiết]], which creates a very warm and cozy mood. // Overall, it is a lovely scene that shows a special everyday moment.\nQ2: In my own life, / the best time I [[V:Động từ quá khứ từ đề Q2]] was [[W:Khi nào + Với ai]]. // Even though I had felt quite worn out from my busy office work in {{city}}, / [[C:Câu chi tiết chuyện thật]]. // What made it truly special was that / it not only helped me wind down and clear my head, / but also left me feeling [[E:calm and thankful]].\nQ3: In my view, / [[T:Chủ đề Q3]] plays a key role in modern life for two clear reasons. // First of all, / it helps people [[B:Lợi ích 1 (V1)]], which is vital for daily health. // On top of that, / it lets us [[B:Lợi ích 2 (V1)]], which builds strong social ties. // All in all, / its long-term value is truly clear.',
+      'Q1: Looking closely at this picture, / the first thing I notice is [[V:Ai + đang V-ing gì]] in [[W:Địa điểm]]. // Judging from their outfits and warm smiles, / they seem to be [[E:Tính từ trạng thái]] while [[V:Hành động phụ V-ing]]. // In the background, / I can also see [[W:Bối cảnh / Thời tiết]], which creates a very warm and cozy mood. // Overall, it is a lovely scene that shows a special everyday moment.\nQ2: In my own life, / the best time I [[V:Động từ quá khứ từ đề Q2]] was [[W:Khi nào + Với ai]]. // Even though I had felt quite worn out from my busy office work in {{city}}, / [[C:Câu chi tiết chuyện thật]]. // Best of all, / it not only helped me wind down, / but also left me feeling [[E:calm and thankful]].\nQ3: In my view, / [[T:Chủ đề Q3]] plays a key role in modern life for two clear reasons. // First of all, / it helps people [[B:Lợi ích 1 (V1)]], which is vital for daily health. // On top of that, / it lets us [[B:Lợi ích 2 (V1)]], which builds strong social ties. // All in all, / its long-term value is truly clear.',
     b2Features: [
-      'Cắt sạch từ 4–5 âm tiết (perspective → In my view, unforgettable → truly special, exhausted → worn out, undeniable → truly clear).',
-      'Giữ nguyên ngữ pháp B2–C1: Quá khứ hoàn thành (had felt worn out), câu chẻ (What made it...), mệnh đề quan hệ (which creates / which builds).',
+      'Cắt sạch từ 4–5 âm tiết và câu lồng rối (perspective → In my view, exhausted → worn out, What made it... → Best of all,).',
+      'Giữ nguyên ngữ pháp B2–C1: Quá khứ hoàn thành (had felt worn out), cấu trúc song song (not only..., but also...), mệnh đề quan hệ (which creates / which builds).',
     ],
   },
   {
@@ -411,8 +411,8 @@ export function buildP1Template(item: SpeakingP1SlotItem, opener = 'When it come
     ? 'Even though I had a busy schedule as {{job}} in {{city}}, / I still found time to '
     : 'Even though I have a busy schedule as {{job}} in {{city}}, / I always make time to '
   const closingLead = item.isPast
-    ? 'What I loved most about it was that / it not only helped me wind down and clear my head, / but also '
-    : 'What I love most about it is that / it not only helps me wind down and clear my head, / but also '
+    ? 'Best of all, / it not only helped me wind down, / but also '
+    : 'Best of all, / it not only helps me wind down, / but also '
 
   return `${opener} [[T:${item.slotT}]], / I would say that [[C:${item.slotC}]], / which is something I truly value in daily life. // ${actionLead}[[V:${item.slotV}]]. // ${closingLead}[[B:${item.slotB}]].`
 }
@@ -444,7 +444,7 @@ export const SPEAKING_PICTURE_DRILLS: SpeakingPictureDrill[] = [
       'Looking closely at this picture, / the first thing I notice is [[V:a young couple hanging a framed photo]] in [[W:a cozy, bright living room]]. // Judging from their outfits and warm smiles, / they seem to be [[E:glad and helpful]] while [[V:checking if the frame is straight]]. // In the background, / I can also see [[W:neat chairs and soft daylight]], which creates a very warm and cozy mood. // Overall, it is a lovely scene that shows a special everyday moment.',
     q2Prompt: 'Tell me about the last time you decorated or cleaned your home.',
     q2Template:
-      'In my own life, / the best time I [[V:cleaned and set up our cozy house]] was [[W:last month with {{family}}]]. // Even though I had felt quite worn out from my busy office work in {{city}}, / [[C:tidying our living room and hanging photos from {{favoritePlace}} was truly joyful]]. // What made it truly special was that / it not only helped me wind down and clear my head, / but also left me feeling [[E:calm and thankful]].',
+      'In my own life, / the best time I [[V:cleaned and set up our cozy house]] was [[W:last month with {{family}}]]. // Even though I had felt quite worn out from my busy office work in {{city}}, / [[C:tidying our living room and hanging photos from {{favoritePlace}} was truly joyful]]. // Best of all, / it not only helped me wind down, / but also left me feeling [[E:calm and thankful]].',
     q3Prompt: 'Why do people enjoy decorating their living space?',
     q3Template:
       'In my view, / [[T:fixing up a cozy home]] plays a key role in modern life for two clear reasons. // First of all, / it helps people [[B:wind down after busy workdays and stay calm]], which is vital for daily health. // On top of that, / it lets us [[B:spend quality time together and make lasting memories]], which builds strong social ties. // All in all, / its long-term value is truly clear.',
@@ -460,7 +460,7 @@ export const SPEAKING_PICTURE_DRILLS: SpeakingPictureDrill[] = [
       'Looking closely at this picture, / the first thing I notice is [[V:a mother teaching her young child to ride a bike]] in [[W:a green local park]]. // Judging from their outfits and warm smiles, / they seem to be [[E:glad and focused]] while [[V:the mother gently holds the seat for balance]]. // In the background, / I can also see [[W:shady trees and warm sunny skies]], which creates a very warm and cozy mood. // Overall, it is a lovely scene that shows a special everyday moment.',
     q2Prompt: 'Tell me about a skill you learned or practiced recently.',
     q2Template:
-      'In my own life, / the best time I [[V:learned a tough new skill]] was [[W:over the past few months with my friend {{friendName}}]]. // Even though I had felt quite worn out from my busy office work in {{city}}, / [[C:speaking English aloud each night for APTIS B2 was truly worth it]]. // What made it truly special was that / it not only boosted my daily skills, / but also left me feeling [[E:proud and thankful]].',
+      'In my own life, / the best time I [[V:learned a tough new skill]] was [[W:over the past few months with my friend {{friendName}}]]. // Even though I had felt quite worn out from my busy office work in {{city}}, / [[C:speaking English aloud each night for APTIS B2 was truly worth it]]. // Best of all, / it not only boosted my daily skills, / but also left me feeling [[E:proud and thankful]].',
     q3Prompt: 'Why is it important for parents to spend outdoor time with children?',
     q3Template:
       'In my view, / [[T:outdoor family time]] plays a key role in modern life for two clear reasons. // First of all, / it helps kids [[B:stay active away from phone screens and keep fit]], which is vital for daily health. // On top of that, / it lets us [[B:spend quality time together and make lasting memories]], which builds strong social ties. // All in all, / its long-term value is truly clear.',
@@ -492,7 +492,7 @@ export const SPEAKING_PICTURE_DRILLS: SpeakingPictureDrill[] = [
       'Looking closely at this picture, / the first thing I notice is [[V:two smiling women sitting side by side]] in [[W:a cozy train coach]]. // Judging from their outfits and warm smiles, / they seem to be [[E:calm and eager]] while [[V:chatting happily on their trip]]. // In the background, / I can also see [[W:green views outside the window]], which creates a very warm and cozy mood. // Overall, it is a lovely scene that shows a special everyday moment.',
     q2Prompt: 'Tell me about the last time you traveled somewhere.',
     q2Template:
-      'In my own life, / the best time I [[V:took a weekend trip]] was [[W:last summer with {{family}}]]. // Even though I had felt quite worn out from my busy office work in {{city}}, / [[C:our two-hour drive to {{favoritePlace}} to swim and eat fresh seafood was truly great]]. // What made it truly special was that / it not only helped me wind down and clear my head, / but also left me feeling [[E:calm and thankful]].',
+      'In my own life, / the best time I [[V:took a weekend trip]] was [[W:last summer with {{family}}]]. // Even though I had felt quite worn out from my busy office work in {{city}}, / [[C:our two-hour drive to {{favoritePlace}} to swim and eat fresh seafood was truly great]]. // Best of all, / it not only helped me wind down, / but also left me feeling [[E:calm and thankful]].',
     q3Prompt: 'Why do people enjoy traveling together rather than alone?',
     q3Template:
       'In my view, / [[T:traveling together]] plays a key role in modern life for two clear reasons. // First of all, / it helps people [[B:escape city noise, share costs, and wind down]], which is vital for daily health. // On top of that, / it lets us [[B:share nice views and joyful moments]], which builds strong social ties. // All in all, / its long-term value is truly clear.',
