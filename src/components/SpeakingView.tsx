@@ -1,11 +1,11 @@
 import React, { useMemo, useState } from 'react'
-import { Volume2 } from 'lucide-react'
+import { ClipboardCopy, Volume2 } from 'lucide-react'
 import { OPENERS, REASONS, SAMPLES, SPEAK_PROMPTS, type Block, type SpeakPart, type Story } from '../data/formula'
 import { PHOTO_SETS, type Item, type PhotoId } from '../data/tests'
 import { checkAnswer } from '../lib/assess'
 import { makeUtterance } from '../lib/speech'
 import { useStored } from '../lib/storage'
-import { Btn, Card, Frame, Photo, Recorder } from './ui'
+import { Btn, Card, Frame, MicTest, Photo, Recorder } from './ui'
 
 interface Drill { q: string; secs: number; prep?: number; photos?: PhotoId[]; opener?: string; hint?: string; part: SpeakPart }
 export interface MyPrompt { id: number; kind: 'p1' | 'p23' | 'p4' | 'write'; q: string }
@@ -37,6 +37,12 @@ export const SpeakingView: React.FC<{ blocks: Block[]; stories: Story[]; mine: M
     if (clean.length) setMine([...clean.map((q, i) => ({ id: Date.now() + i, kind, q })), ...mine])
     setDraft('')
   }
+  const [log, setLog] = useState<{ q: string; a: string }[]>([])
+  const [copied, setCopied] = useState(false)
+  const heard = (a: string) => { setText(a); if (a) { setLog((l) => [...l, { q: cur.q, a }]); setCopied(false) } }
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(`Chấm giúp tôi phần Nói theo thang chấm Aptis ESOL General. Đây là bản chữ do máy nghe, có thể sai vài từ. Chỉ ra lỗi, sửa câu sai, và nói bài ở mức B1 hay B2.\n\n${log.map((x) => `ĐỀ: ${x.q}\nBÀI: ${x.a}`).join('\n\n')}`); setCopied(true) } catch { setCopied(false) }
+  }
   const say = (t: string) => { window.speechSynthesis?.cancel(); window.speechSynthesis?.speak(makeUtterance(t.replace(/\*\*/g, ''), 0.95)) }
 
   return (
@@ -46,15 +52,16 @@ export const SpeakingView: React.FC<{ blocks: Block[]; stories: Story[]; mine: M
       </div>
 
       {view === 'drill' && <>
+        <Card><MicTest /></Card>
         <div className="flex flex-wrap gap-2">{PARTS.map((p) => <Btn key={p.id} tone={part === p.id ? 'main' : 'plain'} onClick={() => { setPart(p.id); setIdx(0); setHelp(false); setText('') }}>{p.name}</Btn>)}</div>
         <Card>
           <div className="space-y-4">
             <p className="whitespace-pre-line text-xl font-bold text-slate-900">{cur.q}</p>
             {cur.photos && <Photo key={cur.photos.join()} ids={cur.photos} />}
-            <Recorder key={part + idx} secs={cur.secs} prep={cur.prep} transcribe={transcribe} onDone={setText} />
+            <Recorder key={part + idx} secs={cur.secs} prep={cur.prep} transcribe={transcribe} onDone={heard} />
             <label className="flex items-start gap-2 text-sm text-slate-600"><input type="checkbox" className="mt-1" checked={transcribe} onChange={(e) => setTranscribe(e.target.checked)} /><span>Chuyển lời nói thành chữ (trình duyệt gửi âm thanh tới dịch vụ nhận giọng nói của hãng trình duyệt)</span></label>
             {text && <div className="space-y-1 rounded-xl bg-slate-50 p-4 text-sm text-slate-700"><p>{text}</p>{checkAnswer(text, item).map((c) => <p key={c.label}><strong className={c.ok ? 'text-emerald-700' : 'text-rose-700'}>{c.ok ? 'Đạt' : 'Chưa đạt'}:</strong> {c.label}</p>)}</div>}
-            <div className="flex flex-wrap gap-2"><Btn onClick={() => setHelp((h) => !h)}>{help ? 'Ẩn gợi ý' : 'Gợi ý'}</Btn>{part === 'pic' && <Btn onClick={() => next(false)}>Câu tiếp theo</Btn>}<Btn onClick={() => next(true)}>Đề khác</Btn></div>
+            <div className="flex flex-wrap gap-2"><Btn onClick={() => setHelp((h) => !h)}>{help ? 'Ẩn gợi ý' : 'Gợi ý'}</Btn>{log.length > 0 && <Btn onClick={() => void copy()}><ClipboardCopy className="h-4 w-4" />{copied ? 'Đã chép, dán vào Claude' : `Chép ${log.length} bài nói để nhờ Claude chấm`}</Btn>}{part === 'pic' && <Btn onClick={() => next(false)}>Câu tiếp theo</Btn>}<Btn onClick={() => next(true)}>Đề khác</Btn></div>
             {help && (
               <div className="grid gap-4 border-t border-slate-100 pt-4 text-sm md:grid-cols-3">
                 <div><p className="font-bold text-slate-900">Mở câu</p>{cur.part === 'p4' ? <p>I’d like to talk about the time when…</p> : cur.photos && /^(Describe|Compare)/.test(cur.q) ? <Frame text={SAMPLES[cur.photos.length > 1 ? 4 : 2].text} /> : <Frame text={(OPENERS.find((o) => o.id === cur.opener) ?? { en: OPENERS.map((o) => `${o.ask} ${o.en}`).join('\n') }).en} />}</div>

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { DRILL, EXAM, SLOTS } from '../data/plan'
 import { SKILL_NAME, type Skill } from '../data/tests'
-import { latest, weakest, type Result } from '../lib/assess'
+import { first, isProductive, latest, weakest, type Result } from '../lib/assess'
 import { useStored } from '../lib/storage'
 import type { TabId } from '../types'
 import { Btn, Card } from './ui'
@@ -21,7 +21,7 @@ export const PlanView: React.FC<{ results: Result[]; go: (t: TabId) => void }> =
   const resolve = (s: (typeof SLOTS)[number]): { task: string; tab?: TabId } => {
     if (s.flex === undefined) return { task: s.task, tab: s.tab }
     const k = weak[s.flex]
-    return k ? { task: `${DRILL[k].task} (${last[k]!.pct}%)`, tab: DRILL[k].tab } : { task: 'Luyện phần yếu nhất. Trang sẽ chọn sau khi có kết quả đo năng lực.', tab: 'test' }
+    return k ? { task: DRILL[k].task, tab: DRILL[k].tab } : { task: 'Luyện phần yếu nhất. Trang sẽ chọn sau khi có kết quả đo năng lực.', tab: 'test' }
   }
   const skills: Skill[] = ['listening', 'reading', 'writing', 'speaking', 'gv']
   return (
@@ -29,17 +29,17 @@ export const PlanView: React.FC<{ results: Result[]; go: (t: TabId) => void }> =
       <Card title={hours > 0 ? `Còn ${hours} giờ đến giờ thi, 14:00 thứ ba 29/12` : 'Đến giờ thi rồi'} note="Mục tiêu: B2 chung. Mức an toàn là ba kỹ năng B2, kỹ năng còn lại không dưới B1.">
         {next && <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-indigo-50 p-4"><p className="text-indigo-950"><strong>Việc tiếp theo, {hm(next.from)}:</strong> {resolve(next).task}</p>{resolve(next).tab && <Btn tone="main" onClick={() => go(resolve(next).tab!)}>Mở <ArrowRight className="h-4 w-4" /></Btn>}</div>}
       </Card>
-      <Card title="Năng lực hiện tại" note="Tỷ lệ theo lần làm gần nhất trong trang này, không quy đổi sang thang 50. Nói và Viết chỉ tính các mục trang kiểm được.">
+      <Card title="Năng lực hiện tại" note="Tỷ lệ đúng ở lần làm đầu tiên trong trang này, không quy đổi sang thang 50. Trang không chấm được Nói và Viết: chép bài để nhờ Claude chấm.">
         <div className="space-y-3">
           {skills.map((k) => (
             <div key={k} className="flex flex-wrap items-center gap-3">
               <span className="w-44 font-semibold text-slate-800">{SKILL_NAME[k]}</span>
-              <div className="h-3 min-w-32 flex-1 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-indigo-500" style={{ width: `${last[k]?.pct ?? 0}%` }} /></div>
-              <span className="w-24 text-right text-sm tabular-nums text-slate-700">{last[k] ? `${last[k]!.pct}%` : 'chưa đo'}</span>
+              <div className="h-3 min-w-32 flex-1 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-indigo-500" style={{ width: `${isProductive(k) ? 0 : first(results, k)?.pct ?? 0}%` }} /></div>
+              <span className="w-24 text-right text-sm tabular-nums text-slate-700">{!last[k] ? 'chưa làm' : isProductive(k) ? 'chờ chấm' : `${first(results, k)!.pct}%`}</span>
             </div>
           ))}
         </div>
-        <p className="mt-4 text-sm text-slate-700">{weak.length ? <>Ưu tiên lúc này: <strong>{SKILL_NAME[weak[0]]}</strong>{weak[1] && <>, sau đó là <strong>{SKILL_NAME[weak[1]]}</strong></>}. Các buổi luyện phần yếu bên dưới tự đổi theo kết quả mới.</> : 'Làm bài Đo năng lực để trang chọn phần cần ưu tiên.'}</p>
+        <p className="mt-4 text-sm text-slate-700">{weak.length ? <>Ưu tiên lúc này: <strong>{SKILL_NAME[weak[0]]}</strong>{weak[1] && <>, sau đó là <strong>{SKILL_NAME[weak[1]]}</strong></>}.</> : 'Làm bài Đo năng lực để trang chọn phần cần ưu tiên.'}</p>
         {!weak.length && <Btn tone="main" className="mt-3" onClick={() => go('test')}>Đo năng lực</Btn>}
       </Card>
       {['27', '28', '29'].map((day) => (
