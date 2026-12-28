@@ -45,9 +45,15 @@ export function latest(results: Result[]): Partial<Record<Skill, Result>> {
   for (const r of results) if (!out[r.skill] || out[r.skill]!.at < r.at) out[r.skill] = r
   return out
 }
-/** Kỹ năng xếp từ yếu đến mạnh; Ngữ pháp và Từ vựng chỉ quyết định khi điểm sát ngưỡng nên xếp sau khi bằng nhau. */
+/** Nói và Viết: trang không chấm được trình độ, nên không hiện tỷ lệ. */
+export const isProductive = (s: Skill) => s === 'speaking' || s === 'writing'
+
+/** Thứ tự ưu tiên: Nói và Viết trước vì trang chưa có điểm thật, rồi đến phần có tỷ lệ LẦN ĐẦU thấp nhất. Làm lại cùng đề thì tỷ lệ tăng do đã nhớ đáp án. */
+export function first(results: Result[], skill: Skill): Result | undefined {
+  return results.filter((r) => r.skill === skill).sort((x, y) => x.at - y.at)[0]
+}
 export function weakest(results: Result[]): Skill[] {
-  const l = latest(results)
-  const order: Skill[] = ['listening', 'reading', 'writing', 'speaking', 'gv']
-  return order.filter((s) => l[s]).sort((a, b) => l[a]!.pct - l[b]!.pct)
+  if (!results.length) return []
+  const scored = (['listening', 'reading', 'gv'] as Skill[]).filter((s) => first(results, s)).sort((x, y) => first(results, x)!.pct - first(results, y)!.pct)
+  return ['speaking', 'writing', ...scored]
 }

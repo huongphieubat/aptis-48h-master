@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { ArrowDown, ArrowUp, Check as Tick, ClipboardCopy, X } from 'lucide-react'
 import { SKILL_NAME, TESTS, type Item, type Section, type Test } from '../data/tests'
-import { checkAnswer, countWords, latest, type Result } from '../lib/assess'
+import { checkAnswer, countWords, first, isProductive, latest, type Result } from '../lib/assess'
 import { useStored } from '../lib/storage'
-import { AudioButton, Btn, Card, Photo, Recorder } from './ui'
+import { AudioButton, Btn, Card, MicTest, Photo, Recorder } from './ui'
 
 type Ans = Record<string, string>
 function mix(n: number, seed: number): number[] {
@@ -27,7 +27,6 @@ function grade(section: Section, ans: Ans): { right: number; total: number } {
       const text = ans[i] ?? ''
       const checks = it.kind === 'speak' && !text ? [] : checkAnswer(text, it)
       checks.forEach((c) => { total++; if (c.ok) right++ })
-      if (!(it.kind === 'write' && it.style === 'short')) SELF.forEach((_, k) => { total++; if (ans[`${i}.self${k}`] === '1') right++ })
     }
   })
   return { right, total }
@@ -138,15 +137,16 @@ const Runner: React.FC<{ test: Test; section: Section; onExit: () => void; onRes
       </div>
       {left <= 0 && !done && <p className="rounded-xl bg-rose-50 p-4 font-semibold text-rose-900">Hết giờ. Hãy nộp bài để xem kết quả.</p>}
       {done && (
-        <Card title={productive ? `Đạt ${g.right}/${g.total} mục kiểm` : `Đúng ${g.right}/${g.total} (${pct}%)`} note={productive ? 'Trang chỉ kiểm số từ, từ khóa, từ nối và phần anh tự đánh giá. Trang không chấm được ngữ pháp hay phát âm.' : 'Đây là tỷ lệ đúng trong đề này, không phải điểm trên thang 50 của Hội đồng Anh.'}>
+        <Card title={section.skill === 'speaking' && !g.total ? 'Đã nộp, chưa có bản chữ để chấm' : productive ? `Đạt ${g.right}/${g.total} mục máy kiểm` : `Đúng ${g.right}/${g.total} (${pct}%)`} note={productive ? 'Trang chỉ đếm số từ, từ khóa và từ nối. Con số này không cho biết trình độ. Chép bài để nhờ Claude chấm. Bài Nói cần bật chuyển lời nói thành chữ trước khi nói.' : 'Đây là tỷ lệ đúng trong đề này, không phải điểm trên thang 50 của Hội đồng Anh.'}>
           <div className="flex flex-wrap gap-2">
-            {productive && <Btn onClick={() => void copy()}><ClipboardCopy className="h-4 w-4" />{copied ? 'Đã chép, dán vào Claude' : 'Chép bài để nhờ Claude chấm'}</Btn>}
+            {productive && <Btn disabled={section.skill === 'speaking' && !g.total} onClick={() => void copy()}><ClipboardCopy className="h-4 w-4" />{copied ? 'Đã chép, dán vào Claude' : 'Chép bài để nhờ Claude chấm'}</Btn>}
             <Btn onClick={() => { setAns({}); setDone(false); setLeft(section.minutes * 60) }}>Làm lại từ đầu</Btn>
           </div>
         </Card>
       )}
       {section.skill === 'speaking' && !done && (
-        <label className="flex items-start gap-2 rounded-xl bg-white p-4 text-sm text-slate-700"><input type="checkbox" className="mt-1" checked={transcribe} onChange={(e) => setTranscribe(e.target.checked)} /><span>Chuyển lời nói thành chữ để đếm từ và nhờ chấm. Khi bật, trình duyệt gửi âm thanh tới dịch vụ nhận giọng nói của hãng trình duyệt. Bản ghi âm trong trang không gửi đi đâu và mất khi đóng trang.</span></label>
+        <div className="space-y-3 rounded-xl bg-white p-4"><MicTest />
+        <label className="flex items-start gap-2 text-sm text-slate-700"><input type="checkbox" className="mt-1" checked={transcribe} onChange={(e) => setTranscribe(e.target.checked)} /><span>Chuyển lời nói thành chữ để đếm từ và nhờ chấm. Khi bật, trình duyệt gửi âm thanh tới dịch vụ nhận giọng nói của hãng trình duyệt. Bản ghi âm trong trang không gửi đi đâu và mất khi đóng trang.</span></label></div>
       )}
       {section.items.map((it, i) => {
         const prev = section.items[i - 1]
@@ -165,7 +165,8 @@ export const TestView: React.FC<{ results: Result[]; addResult: (r: Result) => v
   return (
     <div className="space-y-5">
       {TESTS.map((t) => {
-        const l = latest(results.filter((r) => r.test === t.id))
+        const mine = results.filter((r) => r.test === t.id)
+        const l = latest(mine)
         return (
           <Card key={t.id} title={t.name} note={t.about}>
             <div className="divide-y divide-slate-100">
@@ -173,7 +174,7 @@ export const TestView: React.FC<{ results: Result[]; addResult: (r: Result) => v
                 <div key={s.skill} className="flex flex-wrap items-center gap-3 py-3">
                   <span className="min-w-48 font-semibold text-slate-900">{SKILL_NAME[s.skill]}</span>
                   <span className="text-sm text-slate-600">{s.minutes} phút</span>
-                  <span className="flex-1 text-sm text-slate-600">{l[s.skill] ? `Lần gần nhất: ${l[s.skill]!.pct}%` : 'Chưa làm'}</span>
+                  <span className="flex-1 text-sm text-slate-600">{!l[s.skill] ? 'Chưa làm' : isProductive(s.skill) ? 'Đã làm, trang không chấm được trình độ' : `Lần đầu: ${first(mine, s.skill)!.pct}%${first(mine, s.skill) !== l[s.skill] ? `, gần nhất: ${l[s.skill]!.pct}%` : ''}`}</span>
                   <Btn tone={l[s.skill] ? 'plain' : 'main'} onClick={() => { setOpen({ test: t, section: s }); window.scrollTo({ top: 0 }) }}>{l[s.skill] ? 'Làm lại' : 'Bắt đầu'}</Btn>
                 </div>
               ))}
