@@ -26,7 +26,7 @@ export const FormulaView: React.FC<{ blocks: Block[] }> = ({ blocks }) => {
   const [mode, setMode] = useState<'main' | 'words' | 'quiz' | 'learn' | 'core' | 'phrases'>('main')
   const quiz = useMemo<CardItem[]>(() => [
     ...CORE_PLAIN.map((s, k) => ({ cue: `Lõi, câu ${k + 1}: ${['Đáp', 'Lý do 1', 'Ví dụ', 'Lý do 2', 'Kết'][k]}`, answer: s })),
-    { cue: 'Đề tiêu cực: câu 3, 4 và 5 đổi thế nào?', answer: '… **and we both felt very tired.** / … **people can feel tired and stressed.** / **If we could change this, life would be much better.**' },
+    { cue: 'Đề tiêu cực: câu 3, 4 và 5 đổi thế nào?', answer: '… **and we both felt very tired.** / … **people can feel tired and stressed.** / **If I had the choice, I would avoid this.**' },
     ...EXTRA.rows.map(([k, s]) => ({ cue: k, answer: s })),
   ], [])
   const core = useMemo<CardItem[]>(() => [
