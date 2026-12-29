@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react'
 import { ClipboardCopy, Volume2 } from 'lucide-react'
-import { OPENERS, REASONS, SAMPLES, SPEAK_PROMPTS, type Block, type SpeakPart, type Story } from '../data/formula'
+import { ENDINGS, FEELINGS, SETS } from '../data/fixed'
+import { OPENERS, SAMPLES, SPEAK_PROMPTS, type Block, type SpeakPart, type Story } from '../data/formula'
 import { PHOTO_SETS, type Item, type PhotoId } from '../data/tests'
 import { checkAnswer } from '../lib/assess'
 import { makeUtterance } from '../lib/speech'
@@ -66,7 +67,7 @@ export const SpeakingView: React.FC<{ blocks: Block[]; stories: Story[]; mine: M
               <div className="grid gap-4 border-t border-slate-100 pt-4 text-sm md:grid-cols-3">
                 <div><p className="font-bold text-slate-900">Mở câu</p>{cur.part === 'p4' ? <p>I’d like to talk about the time when…</p> : cur.photos && /^(Describe|Compare)/.test(cur.q) ? <Frame text={SAMPLES[cur.photos.length > 1 ? 4 : 2].text} /> : <Frame text={(OPENERS.find((o) => o.id === cur.opener) ?? { en: OPENERS.map((o) => `${o.ask} ${o.en}`).join('\n') }).en} />}</div>
                 <div><p className="font-bold text-slate-900">Bối cảnh</p>{cur.part === 'p4' ? stories.filter((s) => s.line).map((s) => <p key={s.id} className={cur.hint?.includes(s.name) ? 'font-semibold text-indigo-900' : ''}>{s.name}: {s.line} ({s.feelings})</p>) : blocks.map((b) => <p key={b.id} className={`whitespace-pre-line ${b.id === cur.hint ? 'mb-2 font-semibold text-indigo-900' : 'hidden'}`}>{b.phrases}</p>)}{cur.part !== 'p4' && !cur.hint && <p>Chọn khối gần nhất: {blocks.map((b) => b.name).join(', ')}.</p>}</div>
-                <div><p className="font-bold text-slate-900">Lý do</p>{REASONS.map((r) => <p key={r.idea}>{r.good} / {r.bad}</p>)}</div>
+                <div><p className="font-bold text-slate-900">Lý do</p>{SETS.map((r) => <p key={r.id}><strong>{r.id}.</strong> {r.reason}</p>)}<p className="mt-2 font-bold text-slate-900">Kết</p>{cur.part === 'p4' && <Frame text={FEELINGS} />}{ENDINGS.map((e) => <p key={e.n}>{e.en}</p>)}</div>
               </div>
             )}
           </div>

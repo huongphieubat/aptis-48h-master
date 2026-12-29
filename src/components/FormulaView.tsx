@@ -1,5 +1,8 @@
 import React, { useMemo, useState } from 'react'
+import { EMAIL_TAIL, ENDINGS, FEELINGS, SETS } from '../data/fixed'
 import { BRIDGES, OPENERS, REASONS, STEPS, type Block } from '../data/formula'
+import { useStored } from '../lib/storage'
+import { FixedView, PartsView, type Examples } from './FixedView'
 import { Btn, Card, Frame } from './ui'
 
 interface CardItem { cue: string; answer: string }
@@ -21,7 +24,15 @@ const Recall: React.FC<{ deck: CardItem[] }> = ({ deck }) => {
 }
 
 export const FormulaView: React.FC<{ blocks: Block[] }> = ({ blocks }) => {
-  const [mode, setMode] = useState<'learn' | 'core' | 'phrases'>('learn')
+  const [mode, setMode] = useState<'fixed' | 'parts' | 'quiz' | 'learn' | 'core' | 'phrases'>('fixed')
+  const [examples, setExamples] = useStored<Examples>('aptis_v2_examples', {})
+  const quiz = useMemo<CardItem[]>(() => [
+    ...SETS.map((s) => ({ cue: `Bộ ${s.id}, ${s.name}: câu lý do cho ${s.topics.split(', ').slice(0, 3).join(', ')}`, answer: `The main reason is that ${s.reason}.` })),
+    ...SETS.map((s) => ({ cue: `Bộ ${s.id}, ${s.name}: câu ví dụ`, answer: examples[s.id] || s.example })),
+    ...ENDINGS.map((e) => ({ cue: `Câu kết khi đề là: ${e.when}`, answer: e.en })),
+    { cue: 'Nói Part 4: “How did you feel?”, ba câu', answer: FEELINGS },
+    { cue: 'Email quản lý: sáu câu cuối', answer: EMAIL_TAIL },
+  ], [examples])
   const core = useMemo<CardItem[]>(() => [
     ...OPENERS.map((o) => ({ cue: o.ask, answer: o.en })),
     ...REASONS.flatMap((r) => [{ cue: `Lý do về ${r.idea.toLowerCase()}, chiều khen`, answer: r.good }, { cue: `Lý do về ${r.idea.toLowerCase()}, chiều chê`, answer: r.bad }]),
@@ -34,8 +45,11 @@ export const FormulaView: React.FC<{ blocks: Block[] }> = ({ blocks }) => {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap gap-2">
-        {([['learn', 'Học'], ['core', 'Tự kiểm tra công thức'], ['phrases', 'Tự kiểm tra cụm từ của mình']] as const).map(([id, l]) => <Btn key={id} tone={mode === id ? 'on' : 'plain'} onClick={() => setMode(id)}>{l}</Btn>)}
+        {([['fixed', 'Câu cố định'], ['parts', 'Khung từng part'], ['quiz', 'Tự kiểm tra câu cố định'], ['learn', 'Công thức chung'], ['core', 'Tự kiểm tra công thức'], ['phrases', 'Tự kiểm tra cụm từ của mình']] as const).map(([id, l]) => <Btn key={id} tone={mode === id ? 'on' : 'plain'} onClick={() => setMode(id)}>{l}</Btn>)}
       </div>
+      {mode === 'fixed' && <FixedView {...{ examples, setExamples }} />}
+      {mode === 'parts' && <PartsView />}
+      {mode === 'quiz' && <Card title="Câu cố định" note="6 lý do, 6 ví dụ, 4 câu kết, và hai cụm dài."><Recall key="quiz" deck={quiz} /></Card>}
       {mode === 'core' && <Card title="Công thức"><Recall key="core" deck={core} /></Card>}
       {mode === 'phrases' && <Card title="Cụm từ trong bối cảnh"><Recall key="phr" deck={phrases} /></Card>}
       {mode === 'learn' && <>
