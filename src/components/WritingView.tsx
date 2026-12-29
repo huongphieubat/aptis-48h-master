@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { ClipboardCopy } from 'lucide-react'
-import { EMAIL_TYPES, FRAME_INFORMAL, frameFormal } from '../data/formula'
+import { ADVICE, fixedEmail } from '../data/fixed'
+import { EMAIL_TYPES, FRAME_INFORMAL } from '../data/formula'
 import type { Item } from '../data/tests'
 import { checkAnswer, countWords } from '../lib/assess'
 import { useStored } from '../lib/storage'
@@ -48,12 +49,12 @@ export const WritingView: React.FC<{ mine: MyPrompt[]; name: string }> = ({ mine
         <div className="mt-4"><Frame text={t.key} /></div>
       </Card>
       {!custom && <><h2 className="text-lg font-bold text-slate-900">{t.club}: Part 2 và 3</h2>
-        <Box key={t.id + 'p2'} id={t.id + 'p2'} q={t.p2} min={20} max={30} frame="[Một câu trả lời thẳng câu hỏi]. **I joined this club because I’m interested in** [danh từ hoặc V-ing], **and I’d like to** [V]." />
-        {t.p3.map((q, i) => <Box key={t.id + i} id={`${t.id}p3${i}`} q={q} min={30} max={40} frame="[Mở câu theo kiểu câu hỏi]. **The main reason is that** [lý do]. **For example,** [chuyện của mình]." />)}</>}
+        <Box key={t.id + 'p2'} id={t.id + 'p2'} q={t.p2} min={20} max={30} frame="[Một câu trả lời thẳng câu hỏi]. **I joined this club because I’m interested in** [danh từ hoặc V-ing], **and I’d like to meet new people.**" />
+        {t.p3.map((q, i) => <Box key={t.id + i} id={`${t.id}p3${i}`} q={q} min={30} max={40} frame={/advice|What can I do|What should I do|How can I start/i.test(q) ? ADVICE : '[Câu 1 theo kiểu câu hỏi]. **The main reason is that** [câu lý do của bộ A đến F]. [Câu ví dụ của bộ đó].'} />)}</>}
       <h2 className="text-lg font-bold text-slate-900">Part 4</h2>
       <Card><p className="whitespace-pre-line leading-relaxed text-slate-800">{notice}</p></Card>
       <Box key={key + 'f'} id={key + 'f'} q={`Email cho bạn, cũng là hội viên. Tình huống: ${notice}`} min={40} max={50} style="informal" frame={sign(FRAME_INFORMAL)} />
-      <Box key={key + 'm'} id={key + 'm'} q={`Email cho quản lý. Tình huống: ${notice}`} min={120} max={150} style="formal" frame={sign(frameFormal(t.key))} />
+      <Box key={key + 'm'} id={key + 'm'} q={`Email cho quản lý. Tình huống: ${notice}`} min={120} max={150} style="formal" frame={sign(fixedEmail(t.id, t.key))} />
     </div>
   )
 }
