@@ -3,7 +3,7 @@ export interface Grid { title: string; note?: string; head: string[]; rows: stri
 
 export const CORE: Grid = {
   title: 'Lõi 5 câu kèm từ vựng theo chủ đề',
-  note: 'Ô trống là giữ nguyên câu cố định. Mỗi ô chọn một cụm dễ nhất với mình. Câu ＋ nói khi còn thời gian; chủ đề số nhiều thì nói “They are usually”.',
+  note: 'Ô trống là giữ nguyên câu cố định. Mỗi ô chọn một cụm dễ nhất với mình. Câu ＋ nói khi còn thời gian; chủ đề số nhiều thì nói “They are usually”. Khi dùng câu ④ thì nói ④ trước ③, để câu kết ⑤ nối ngay sau ví dụ.',
   head: ['Câu', 'Học hỏi: museums, books, films, travel', 'Thư giãn: music, walking, sport, sea', 'Con người: family, friends, food, festivals', 'Tiện lợi: shopping, transport, phone', 'Nơi sống: city, home, park, trees', 'Tiêu cực: traffic, waiting, crowds, noise'],
   rows: [
     ['① **I really like / I think** ___.', 'museums, reading, travelling', 'music, walking, swimming', 'family meals, parties', 'shopping online, buses', 'my city, parks', '**I don’t really like** traffic jams, noise'],
@@ -11,15 +11,15 @@ export const CORE: Grid = {
     ['② **The main reason is that people can** ___.', 'learn something new / see new places', 'relax after a long day / stay healthy', 'spend time together / share their stories', 'save time and money / do things quickly', 'live in a quiet place / breathe clean air', 'waste a lot of time / feel tired'],
     ['③ **For example, last weekend I** ___ **with my six-year-old son, and we both enjoyed it a lot.**', 'went to a museum / read a book / watched a film', 'went for a walk / listened to music / went swimming', 'had a big dinner / visited our friends', 'went shopping / took the bus', 'went to the park / planted a tree', 'got stuck in traffic / waited for two hours … **we both felt very tired**'],
     ['④ **Another reason is that people can feel much happier.**', '', '', '', '', '', '**feel tired and stressed**'],
-    ['⑤ **If more people did this, life would be much better.**', '', '', '', '', '', '**If we could change this, …**'],
+    ['⑤ **If I had the chance, I would do this more often.**', '', '', '', '', '', '**If I had the choice, I would avoid this.**'],
   ],
 }
 export const ASSEMBLE: Grid = {
   title: 'Ráp lõi vào từng phần', head: ['Phần', 'Cách ráp'],
   rows: [
     ['Nói Part 1', '① ② ③ ⑤'],
-    ['Nói Part 2 và 3, câu 2 và 3', '① ② ③ ④ ⑤'],
-    ['Nói Part 4', '4 câu kể + 3 câu cảm xúc + ① ② ③ ④ ⑤'],
+    ['Nói Part 2 và 3, câu 2 và 3', '① ② ④ ③ ⑤'],
+    ['Nói Part 4', '4 câu kể + 3 câu cảm xúc + ① ② ④ ③ ⑤'],
     ['Viết Part 3', '① ② ③'],
     ['Email quản lý', '2 câu mở + ① ② ③ ④ ⑤ + 4 câu đóng'],
   ],
@@ -78,7 +78,7 @@ export const MAIL: Record<string, [string, string, string, string]> = {
   apply: ['the radio interview', 'choose members who speak clearly, and I would like to apply', 'learn something new', 'listened to the radio'],
   advice: ['the health of office workers', 'walk for a few minutes every hour', 'stay healthy', 'went for a walk'],
 }
-export const mail = (v: readonly [string, string, string, string]) => `**Dear Sir or Madam,**\n\n**I am writing in response to your email about** ${v[0]}. **As a member of the club, I would like to share my opinion.**\n\n**I think the best idea would be to** ${v[1]}. **The main reason is that people can** ${v[2]}. **For example, last weekend I** ${v[3]} **with my six-year-old son, and we both enjoyed it a lot. Another reason is that people can feel much happier. If the club did this, life would be much better for all members.**\n\n${MAIL_CLOSE}\n\n**Yours faithfully,**\n[Họ tên]`
+export const mail = (v: readonly [string, string, string, string]) => `**Dear Sir or Madam,**\n\n**I am writing in response to your email about** ${v[0]}. **As a member of the club, I would like to share my opinion.**\n\n**I think the best idea would be to** ${v[1]}. **The main reason is that people can** ${v[2]}. **For example, last weekend I** ${v[3]} **with my six-year-old son, and we both enjoyed it a lot. Another reason is that people can feel much happier. If the club did this, many members would be very pleased.**\n\n${MAIL_CLOSE}\n\n**Yours faithfully,**\n[Họ tên]`
 export const BLANK_MAIL = mail(['___', '___', '___', '___'])
 export const FRIEND_MAIL = '**Hi Phong,**\n\n**Have you read the email from the club?** ___. **I’m** ___ **because** ___. **I think we should** ___. **What do you think?**\n\n[Tên]'
 export const CORE_PLAIN = CORE.rows.filter((r) => !r[0].startsWith('＋')).map((r) => r[0].slice(2))
