@@ -19,7 +19,7 @@ export const SLOTS: Slot[] = [
   { id: 'n5', from: d(28, '19:15'), to: d(28, '20:15'), task: 'Nói Part 4: 3 câu chuyện, mỗi chuyện 2 đề', goal: 'Trả lời đủ 3 câu trong 2 phút', tab: 'speaking' },
   { id: 'n6', from: d(28, '20:20'), to: d(28, '21:00'), task: 'Đề thử: làm phần Nghe', goal: 'Đề mới, làm một lần, xem lại câu sai', tab: 'test' },
   { id: 'n7', from: d(28, '21:00'), to: d(28, '21:30'), task: 'Viết lại email buổi chiều theo lỗi đã được chỉ ra', goal: 'Không lặp lại lỗi cũ', tab: 'writing' },
-  { id: 'c0', from: d(29, '08:00'), to: d(29, '08:20'), task: 'Tự kiểm tra câu cố định: 6 lý do, 6 ví dụ, 4 câu kết', goal: 'Qua hết thẻ mà không xem đáp án', tab: 'formula' },
+  { id: 'c0', from: d(29, '08:00'), to: d(29, '08:20'), task: 'Học bảng chính rồi làm thẻ tự kiểm tra', goal: 'Qua hết thẻ mà không xem đáp án', tab: 'formula' },
   { id: 'c1', from: d(29, '08:20'), to: d(29, '09:30'), task: 'Đề thử: làm phần Nói, rồi nói thêm 4 câu bất kỳ', goal: 'Không cần nhìn khung', tab: 'test' },
   { id: 'c3', from: d(29, '09:40'), to: d(29, '10:10'), task: 'Viết 1 email loại chưa viết', goal: '120 đến 150 từ', tab: 'writing' },
   { id: 'c2', from: d(29, '10:15'), to: d(29, '10:35'), task: 'Nghe vài đoạn cho quen tai, rồi nghỉ', goal: 'Không học thêm nội dung mới', tab: 'listening' },

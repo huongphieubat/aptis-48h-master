@@ -41,7 +41,7 @@ export function App() {
         {tab === 'test' && <TestView results={results} addResult={(r) => setResults((x) => [...x, r])} />}
         {tab === 'formula' && <FormulaView blocks={blocks} />}
         {tab === 'context' && <ContextView {...{ blocks, setBlocks, stories, setStories, name, setName }} />}
-        {tab === 'speaking' && <SpeakingView {...{ blocks, stories, mine, setMine }} />}
+        {tab === 'speaking' && <SpeakingView {...{ stories, mine, setMine }} />}
         {tab === 'writing' && <WritingView mine={mine} name={name} />}
         {tab === 'listening' && <ListeningRescueView />}
         {tab === 'reading' && <ReadingView />}

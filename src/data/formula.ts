@@ -97,7 +97,6 @@ export const SPEAK_PROMPTS: SpeakPrompt[] = [
   { part: 'p4', q: 'Tell me about a time you had to wait for something important.\nHow did you feel?\nAre people less patient now than in the past?', hint: 'Vũng Tàu hoặc Đi học lại' },
 ]
 
-export const FRAME_INFORMAL = '**Hi Phong,**\n\n**Have you read the email from the club?** [câu nêu tin chính]. **I’m** [cảm xúc] **because** [câu nêu lý do]. **I think we should** [V], **and I’m going to tell the manager. What do you think?**\n\n[Tên]'
 export const EMAIL_TYPES = [
   { id: 'idea', name: 'Góp ý sự kiện', key: '**In my view, the best idea would be to** [V].', club: 'Cycling Club', p2: 'Why did you join the cycling club?', p3: ['Where do you like to cycle?', 'My son wants to cycle to school, but I’m worried. What should I do?', 'Do you think cities should have more cycle lanes?'], notice: 'Dear members, Next month our club will be ten years old and we would like to celebrate. What kind of event should we organise, and how can we invite people who are not members yet? The Manager' },
   { id: 'problem', name: 'Có sự cố', key: '**In my view, the club should** [V] **as soon as possible.**', club: 'Swimming Club', p2: 'How often do you go swimming?', p3: ['When did you learn to swim?', 'I’m afraid of deep water. Can you give me some advice?', 'Should every child learn to swim at school?'], notice: 'Dear members, The swimming pool must close for repairs for three months, so we cannot hold our weekly sessions. We are sorry about this. What do you think the club should do during this time? The Manager' },

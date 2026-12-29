@@ -1,11 +1,12 @@
 import React, { useMemo, useState } from 'react'
 import { ClipboardCopy, Volume2 } from 'lucide-react'
-import { ENDINGS, FEELINGS, SETS } from '../data/fixed'
-import { OPENERS, SAMPLES, SPEAK_PROMPTS, type Block, type SpeakPart, type Story } from '../data/formula'
+import { CORE, FEELINGS, ONE_PHOTO, STORY, TWO_PHOTOS } from '../data/fixed'
+import { SAMPLES, SPEAK_PROMPTS, type SpeakPart, type Story } from '../data/formula'
 import { PHOTO_SETS, type Item, type PhotoId } from '../data/tests'
 import { checkAnswer } from '../lib/assess'
 import { makeUtterance } from '../lib/speech'
 import { useStored } from '../lib/storage'
+import { GridTable } from './FixedView'
 import { Btn, Card, Frame, MicTest, Photo, Recorder } from './ui'
 
 interface Drill { q: string; secs: number; prep?: number; photos?: PhotoId[]; opener?: string; hint?: string; part: SpeakPart }
@@ -13,7 +14,7 @@ export interface MyPrompt { id: number; kind: 'p1' | 'p23' | 'p4' | 'write'; q: 
 
 const PARTS: { id: SpeakPart; name: string }[] = [{ id: 'p1', name: 'Part 1' }, { id: 'pic', name: 'Tả và so sánh ảnh' }, { id: 'p23', name: 'Part 2 và 3, câu phụ' }, { id: 'p4', name: 'Part 4' }]
 
-export const SpeakingView: React.FC<{ blocks: Block[]; stories: Story[]; mine: MyPrompt[]; setMine: (m: MyPrompt[]) => void }> = ({ blocks, stories, mine, setMine }) => {
+export const SpeakingView: React.FC<{ stories: Story[]; mine: MyPrompt[]; setMine: (m: MyPrompt[]) => void }> = ({ stories, mine, setMine }) => {
   const [view, setView] = useState<'drill' | 'frames' | 'mine'>('drill')
   const [part, setPart] = useState<SpeakPart>('p1')
   const [idx, setIdx] = useState(0)
@@ -64,10 +65,12 @@ export const SpeakingView: React.FC<{ blocks: Block[]; stories: Story[]; mine: M
             {text && <div className="space-y-1 rounded-xl bg-slate-50 p-4 text-sm text-slate-700"><p>{text}</p>{checkAnswer(text, item).map((c) => <p key={c.label}><strong className={c.ok ? 'text-emerald-700' : 'text-rose-700'}>{c.ok ? 'Đạt' : 'Chưa đạt'}:</strong> {c.label}</p>)}</div>}
             <div className="flex flex-wrap gap-2"><Btn onClick={() => setHelp((h) => !h)}>{help ? 'Ẩn gợi ý' : 'Gợi ý'}</Btn>{log.length > 0 && <Btn onClick={() => void copy()}><ClipboardCopy className="h-4 w-4" />{copied ? 'Đã chép, dán vào Claude' : `Chép ${log.length} bài nói để nhờ Claude chấm`}</Btn>}{part === 'pic' && <Btn onClick={() => next(false)}>Câu tiếp theo</Btn>}<Btn onClick={() => next(true)}>Đề khác</Btn></div>
             {help && (
-              <div className="grid gap-4 border-t border-slate-100 pt-4 text-sm md:grid-cols-3">
-                <div><p className="font-bold text-slate-900">Mở câu</p>{cur.part === 'p4' ? <p>I’d like to talk about the time when…</p> : cur.photos && /^(Describe|Compare)/.test(cur.q) ? <Frame text={SAMPLES[cur.photos.length > 1 ? 4 : 2].text} /> : <Frame text={(OPENERS.find((o) => o.id === cur.opener) ?? { en: OPENERS.map((o) => `${o.ask} ${o.en}`).join('\n') }).en} />}</div>
-                <div><p className="font-bold text-slate-900">Bối cảnh</p>{cur.part === 'p4' ? stories.filter((s) => s.line).map((s) => <p key={s.id} className={cur.hint?.includes(s.name) ? 'font-semibold text-indigo-900' : ''}>{s.name}: {s.line} ({s.feelings})</p>) : blocks.map((b) => <p key={b.id} className={`whitespace-pre-line ${b.id === cur.hint ? 'mb-2 font-semibold text-indigo-900' : 'hidden'}`}>{b.phrases}</p>)}{cur.part !== 'p4' && !cur.hint && <p>Chọn khối gần nhất: {blocks.map((b) => b.name).join(', ')}.</p>}</div>
-                <div><p className="font-bold text-slate-900">Lý do</p>{SETS.map((r) => <p key={r.id}><strong>{r.id}.</strong> {r.reason}</p>)}<p className="mt-2 font-bold text-slate-900">Kết</p>{cur.part === 'p4' && <Frame text={FEELINGS} />}{ENDINGS.map((e) => <p key={e.n}>{e.en}</p>)}</div>
+              <div className="space-y-4 border-t border-slate-100 pt-4">
+                {cur.photos && /^(Describe|Compare)/.test(cur.q) ? <Frame text={cur.photos.length > 1 ? TWO_PHOTOS : ONE_PHOTO} /> : <>
+                  {cur.part === 'p4' && <><Frame text={STORY} /><Frame text={FEELINGS} /></>}
+                  <GridTable g={CORE} />
+                </>}
+                {cur.part === 'p4' && <p className="text-sm text-slate-700">Chuyện có sẵn: {stories.filter((t) => t.line).map((t) => t.line).join('; ')}.</p>}
               </div>
             )}
           </div>
